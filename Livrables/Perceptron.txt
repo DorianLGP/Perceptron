@@ -47,6 +47,8 @@ Dataset load_csv(const char *filepath, const char *name); → Charge le CSV
 DatasetSplit split_dataset(const Dataset *dataset, double ratio); → Divise le CSV selon le ratio 
 void free_dataset(Dataset *dataset);  → Libere la memoire 
 void print_dataset(const Dataset *dataset); → Affiche le csv
+Perceptron perceptron_init(int nb_colonnes, int nb_classes, double lr);
+void perceptron_free(Perceptron *p);
 
 Répartition : 
 Dorian : Gestion des données 
