@@ -1,0 +1,53 @@
+perceptron_c/
+│
+├── Makefile
+├── README.md
+├── data/
+│   └── datasets/  Fichiers csv bruts│
+│       
+├── models/
+│   └── perceptrons/       Entrainement du modèle
+│
+├── src/
+│   ├── main.c
+│
+│   ├── cli/
+│   │   ├── cli.c
+│   │   └── cli.h
+│
+│   ├── data/       Gestion des données 
+│   │   ├── csv.c
+│   │   ├── csv.h
+│   │   ├── dataset.c
+│   │   └── dataset.h
+│
+│   ├── stats/
+│   │   ├── stats.c
+│   │   └── stats.h
+│
+│   ├── ml/          Coeur du perceptron
+│   │   ├── perceptron.c
+│   │   ├── perceptron.h
+│   │   ├── training.c
+│   │   └── training.h
+│
+│   ├── viz/  Affichage nuage de points
+│   │   ├── plot.c
+│   │   └── plot.h
+│
+│   └── utils/ Fonctions
+│       ├── file_io.c
+│       ├── file_io.h
+│       ├── math_utils.c
+│       └── math_utils.h
+
+
+Fonctions importantes : 
+Dataset load_csv(const char *filepath, const char *name); → Charge le CSV
+DatasetSplit split_dataset(const Dataset *dataset, double ratio); → Divise le CSV selon le ratio 
+void free_dataset(Dataset *dataset);  → Libere la memoire 
+void print_dataset(const Dataset *dataset); → Affiche le csv
+
+Répartition : 
+Dorian : Gestion des données 
+Frank : Perceptron
