@@ -4,6 +4,7 @@
 #include "dataset.h"
 
 #define MAX_LIGNE 100
+#define MAX_LABELS 10
 
 Dataset load_csv(const char *filepath, const char *name) {
     // Ouverture du fichier CSV 
@@ -44,20 +45,51 @@ Dataset load_csv(const char *filepath, const char *name) {
     dataset.y = malloc(nb_lignes * sizeof(int));
 
     // Chargement des données 
-    fgets(ligne, MAX_LIGNE, fichier);
-    for(int i = 0; i < nb_lignes; i++) {
-        fgets(ligne, MAX_LIGNE, fichier);
-        dataset.x[i]= malloc(nb_colonnes * sizeof(double));
+    char labels_connus[MAX_LABELS][50]; // Stocke les noms de labels trouvés
+    int nb_labels_trouves = 0;
 
-        strToken = strtok(ligne, ",");
-        for(int j = 0; j < nb_colonnes; j++) {
-            dataset.x[i][j] = atof(strToken);
-            strToken = strtok(NULL, ",");
+    fgets(ligne, MAX_LIGNE, fichier); 
+
+    for(int i = 0; i < nb_lignes; i++) {
+        if(fgets(ligne, MAX_LIGNE, fichier)) {
+            // Nettoyage de la ligne (enlève le \n à la fin)
+            ligne[strcspn(ligne, "\r\n")] = 0;
+
+            dataset.x[i] = malloc(nb_colonnes * sizeof(double));
+            char *strToken = strtok(ligne, ",");
+
+            // Lecture des colonnes
+            for(int j = 0; j < nb_colonnes; j++) {
+                if(strToken) {
+                    dataset.x[i][j] = atof(strToken);
+                    strToken = strtok(NULL, ",");
+                }
+            }
+
+            // Gestion du Label
+            if(strToken) {
+                int id_trouve = -1;
+                // On cherche si on a déjà vu ce nom de label
+                for(int k = 0; k < nb_labels_trouves; k++) {
+                    if(strcmp(labels_connus[k], strToken) == 0) {
+                        id_trouve = k;
+                        break;
+                    }
+                }
+
+                // Si c'est un nouveau label, on l'ajoute au dictionnaire
+                if(id_trouve == -1 && nb_labels_trouves < MAX_LABELS) {
+                    strcpy(labels_connus[nb_labels_trouves], strToken);
+                    id_trouve = nb_labels_trouves;
+                    nb_labels_trouves++;
+                    printf("Nouveau label detecte : %s -> ID : %d\n", strToken, id_trouve);
+                }
+                
+                dataset.y[i] = id_trouve; // On stocke l'ID (0, 1, 2...)
+            }
         }
-        dataset.y[i] = strToken;
     }
 
-    // Fermeture du fichier
     fclose(fichier);
     return dataset;
 }
