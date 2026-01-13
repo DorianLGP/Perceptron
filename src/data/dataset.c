@@ -55,19 +55,20 @@ Dataset_Split split_dataset(const Dataset *dataset, double ratio) {
 }
 
 void free_dataset(Dataset *dataset) {
-    if(dataset == NULL) {
-        return;
-    }
+    if (dataset == NULL) return;
 
-    if(dataset->x != NULL) {
-        for(int i = 0; i < dataset->nb_lignes; i++) {
+    if (dataset->x != NULL) {
+        for (int i = 0; i < dataset->nb_lignes; i++) {
             free(dataset->x[i]);
         }
-        free(dataset);
+        
+        free(dataset->x);
+        dataset->x = NULL;
     }
 
-    if(dataset->y != NULL) {
+    if (dataset->y != NULL) {
         free(dataset->y);
+        dataset->y = NULL;
     }
 
     dataset->nb_lignes = 0;
@@ -76,13 +77,13 @@ void free_dataset(Dataset *dataset) {
 
 void print_dataset(const Dataset *dataset) {
     printf("Dataset : %s\n", dataset->name);
-    printf("%d lignes et %d colonnes", dataset->nb_lignes, dataset->nb_colonnes);
+    printf("%d lignes et %d colonnes\n", dataset->nb_lignes, dataset->nb_colonnes);
 
     for(int i = 0; i < dataset->nb_lignes; i++) {
         printf("Echantilllon %d :", i);
         for(int j = 0; j < dataset->nb_colonnes; j++) {
             printf("%.2f ", dataset->x[i][j]);
         }
-        printf("-> Label : %d", dataset->y[i]);
+        printf("-> Label : %d\n", dataset->y[i]);
     }
 }
