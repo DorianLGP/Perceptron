@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "dataset.h"
@@ -51,4 +52,37 @@ Dataset_Split split_dataset(const Dataset *dataset, double ratio) {
     
     free(indices);
     return split;
+}
+
+void free_dataset(Dataset *dataset) {
+    if(dataset == NULL) {
+        return;
+    }
+
+    if(dataset->x != NULL) {
+        for(int i = 0; i < dataset->nb_lignes; i++) {
+            free(dataset->x[i]);
+        }
+        free(dataset);
+    }
+
+    if(dataset->y != NULL) {
+        free(dataset->y);
+    }
+
+    dataset->nb_lignes = 0;
+    dataset->nb_colonnes = 0;
+}
+
+void print_dataset(const Dataset *dataset) {
+    printf("Dataset : %s\n", dataset->name);
+    printf("%d lignes et %d colonnes", dataset->nb_lignes, dataset->nb_colonnes);
+
+    for(int i = 0; i < dataset->nb_lignes; i++) {
+        printf("Echantilllon %d :", i);
+        for(int j = 0; j < dataset->nb_colonnes; j++) {
+            printf("%.2f ", dataset->x[i][j]);
+        }
+        printf("-> Label : %d", dataset->y[i]);
+    }
 }
