@@ -3,7 +3,7 @@
 
 typedef struct {
     double **x;
-    char *y;
+    int *y;
     int nb_lignes;
     int nb_colonnes;
     int nb_classes;
