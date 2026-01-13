@@ -7,7 +7,7 @@
 
 Dataset load_csv(const char *filepath, const char *name) {
     // Ouverture du fichier CSV 
-    FILE *fichier = fopen(filepath, 'r');
+    FILE *fichier = fopen(filepath, "r");
     
     if(!fichier) {
         perror("Erreur ouverture fichier CSV");
