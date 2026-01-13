@@ -27,7 +27,7 @@ Dataset load_csv(const char *filepath, const char *name) {
         nb_colonnes++;
         strToken = strtok(NULL, ",");
     }
-    nb_colonnes--;
+    nb_colonnes--; // On enleve 1 car le label est la sortie  
 
     while(fgets(ligne, MAX_LIGNE, fichier)) {
         nb_lignes++;
@@ -35,7 +35,7 @@ Dataset load_csv(const char *filepath, const char *name) {
 
     rewind(fichier); // On revient au début du fichier
 
-    // Mise en place dans la structure 
+    // Allocation mémoire 
     Dataset dataset;
     strcpy(dataset.name, name);
     dataset.nb_colonnes = nb_colonnes;
@@ -43,6 +43,7 @@ Dataset load_csv(const char *filepath, const char *name) {
     dataset.x = malloc(nb_lignes * sizeof(double *));
     dataset.y = malloc(nb_lignes * sizeof(int));
 
+    // Chargement des données 
     fgets(ligne, MAX_LIGNE, fichier);
     for(int i = 0; i < nb_lignes; i++) {
         fgets(ligne, MAX_LIGNE, fichier);
@@ -56,6 +57,7 @@ Dataset load_csv(const char *filepath, const char *name) {
         dataset.y[i] = strToken;
     }
 
+    // Fermeture du fichier
     fclose(fichier);
     return dataset;
 }
