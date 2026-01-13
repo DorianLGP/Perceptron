@@ -35,6 +35,20 @@ Dataset_Split split_dataset(const Dataset *dataset, double ratio) {
     split.test.x = malloc(nb_test * sizeof(double *));
     split.test.y = malloc(nb_test * sizeof(int));
 
-    ±
+    for(int i = 0; i < nb_entrainement; i++) {
+        int val = indices[i];
+        split.entrainement.x[i] = malloc(dataset->nb_lignes * sizeof(double));
+        memcpy(split.entrainement.x[i], dataset->x[val], dataset->nb_colonnes * sizeof(double));
+        split.entrainement.y[i] = dataset->y[val];
+    }
 
+    for (int i = 0; i < nb_test; i++) {
+        int val = indices[nb_entrainement + i];
+        split.test.x[i] = malloc(dataset->nb_lignes * sizeof(double));
+        memcpy(split.test.x[i], dataset->x[val], dataset->nb_colonnes * sizeof(double));
+        split.test.y[i] = dataset->y[val];
+    }
+    
+    free(indices);
+    return split;
 }
