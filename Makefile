@@ -1,5 +1,5 @@
 # Nom de l'exécutable
-TARGET = mon_programme
+TARGET = perceptron
 
 # Compilateur
 CC = gcc

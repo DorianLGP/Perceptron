@@ -24,7 +24,5 @@ int main() {
     // Note : Pense à libérer aussi les datasets du split si nécessaire
     free_dataset(&ds);
 
-    printf("\nTest terminé avec succès.\n");
-
     return 0;
 }
