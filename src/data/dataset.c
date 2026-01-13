@@ -14,7 +14,7 @@ static void shuffle(int *indices, int n) {
 
 Dataset_Split split_dataset(const Dataset *dataset, double ratio) {
     int nb_entrainement = (int) (dataset->nb_lignes * ratio);
-    int nb_test = dataset->nb_lignes - nb_test;
+    int nb_test = dataset->nb_lignes - nb_entrainement;
 
     int *indices = malloc(dataset->nb_lignes * sizeof(int));
     for(int i = 0; i < dataset->nb_lignes; i++) {
@@ -45,7 +45,7 @@ Dataset_Split split_dataset(const Dataset *dataset, double ratio) {
 
     for (int i = 0; i < nb_test; i++) {
         int val = indices[nb_entrainement + i];
-        split.test.x[i] = malloc(dataset->nb_lignes * sizeof(double));
+        split.test.x[i] = malloc(dataset->nb_colonnes * sizeof(double));
         memcpy(split.test.x[i], dataset->x[val], dataset->nb_colonnes * sizeof(double));
         split.test.y[i] = dataset->y[val];
     }
