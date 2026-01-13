@@ -44,12 +44,23 @@ perceptron_c/
 
 Fonctions importantes : 
 Dataset load_csv(const char *filepath, const char *name); → Charge le CSV
-DatasetSplit split_dataset(const Dataset *dataset, double ratio); → Divise le CSV selon le ratio 
-void free_dataset(Dataset *dataset);  → Libere la memoire 
-void print_dataset(const Dataset *dataset); → Affiche le csv
-Perceptron perceptron_init(int nb_colonnes, int nb_classes, double lr);
-void perceptron_free(Perceptron *p);
 
+DatasetSplit split_dataset(const Dataset *dataset, double ratio); → Divise le CSV selon le ratio 
+
+void free_dataset(Dataset *dataset);  → Libere la memoire
+
+void print_dataset(const Dataset *dataset); → Affiche le csv
+
+Perceptron perceptron_init(int nb_colonnes, int nb_classes, double lr);
+
+// prediction
+void perceptron_free(Perceptron *p);
+int perceptron_predict(const Perceptron *p, const double *x);-> Fonctions de la prediction complete 
+
+// Chargement et sauvegarde 
+void perceptron_save(const Perceptron *p, const char *filepath);
+Perceptron perceptron_load(const char *filepath);
+ 
 Répartition : 
 Dorian : Gestion des données 
 Frank : Perceptron
