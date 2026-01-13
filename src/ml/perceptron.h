@@ -17,7 +17,7 @@ void perceptron_free(Perceptron *p);
 int perceptron_predict(const Perceptron *p, const double *x);
 
 /* Entraînement */
-void perceptron_train(Perceptron *p, double **X, int *y, int nb_lignes, int n_epochs);
+void perceptron_entrainement(Perceptron *p, double **X, int *y, int nb_lignes, int n_epochs);
 
 /* Sauvegarde / chargement */
 void perceptron_save(const Perceptron *p, const char *filepath);

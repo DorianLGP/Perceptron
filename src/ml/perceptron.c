@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
-
 #include "perceptron.h"
 
 /* Création du perceptron */
@@ -71,7 +70,7 @@ int perceptron_predict(const Perceptron *p, const double *x) {
 }
 
 /* Entraînement One-vs-Rest */
-void perceptron_train(Perceptron *p, double **X, int *y, int nb_lignes, int n_epochs) {
+void perceptron_entrainement(Perceptron *p, double **X, int *y, int nb_lignes, int n_epochs) {
     for (int epoch = 0; epoch < n_epochs; epoch++) {
         int errors = 0;
 
