@@ -85,7 +85,7 @@ Dataset load_csv(const char *filepath, const char *name) {
                     printf("Nouveau label detecte : %s -> ID : %d\n", strToken, id_trouve);
                 }
                 
-                dataset.y[i] = id_trouve; // On stocke l'ID (0, 1, 2...)
+                dataset.y[i] = id_trouve; // On stocke l'ID
             }
         }
     }
