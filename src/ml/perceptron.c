@@ -1,141 +1,101 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
-#include <time.h>
-#include <perceptron.h>
-// Stockage des paramètres 
-typedef struct{
-    int n_entrées;   // Nombres d'entrées
-    double *poids;   // tableau des poids 
-    double biais;    // Biais
-    double lr;       // learning rate 
-} Perceptron;
 
-// allouage et initialisation des poids
-Perceptron *perceptron_create(int n_entrées,double learning_rate,int n_classes){
+#include "perceptron.h"
+
+/* Création du perceptron */
+Perceptron *perceptron_create(int nb_colonnes, int nb_classes, double lr) {
     Perceptron *p = malloc(sizeof(Perceptron));
     if (!p) return NULL;
-    p->n_entrées=n_entrées;
-    p->lr=learning_rate;
-    p->n_classes=n_classes;
-    p->biais = 0.0;
-     
-    p->poids = malloc(n_classes * sizeof(double *));
-    p->biais = malloc(n_classes * sizeof(double));
-    if (!p->poids){
+
+    p->nb_colonnes = nb_colonnes;
+    p->nb_classes = nb_classes;
+    p->lr = lr;
+
+    p->weights = malloc(nb_classes * sizeof(double *));
+    p->biais = malloc(nb_classes * sizeof(double));
+
+    if (!p->weights || !p->biais) {
         free(p);
         return NULL;
     }
-// Initialisation simple des poids(petites valeurs aléatoires)
-srand(unsigned int)time(NULL);
-    for (int i = 0; i < n_classes; i++) {
-        p->poids[i] = malloc(n_entrées * sizeof(double));
-        for (int j = 0; j < n_entrées; j++)
-            p->poids[i][j] = poids_aléatoire();
-        p->bias[i] = poids_alétoire();
-    }
-    // Entre -0.5 et 0.5
-    p->poids[i] = ((double)rand() /RAND_MAX) -0.5;
 
-return p;
+    for (int c = 0; c < nb_classes; c++) {
+        p->weights[c] = malloc(nb_colonnes * sizeof(double));
+        p->biais[c] = 0.0;
+
+        for (int j = 0; j < nb_colonnes; j++) {
+            p->weights[c][j] = ((double)rand() / RAND_MAX) - 0.5;
+        }
+    }
+
+    return p;
 }
 
-// Liberation de P
-void perceptron_free(Perceptron *p){
-    if(!p) return;
-   for (int i = 0; i < p->n_classes; i++)
-        free(p->poids[i]);
-    free(p->poids);
+/* Libération mémoire */
+void perceptron_free(Perceptron *p) {
+    if (!p) return;
+
+    for (int c = 0; c < p->nb_classes; c++)
+        free(p->weights[c]);
+
+    free(p->weights);
     free(p->biais);
+    free(p);
 }
 
-// Fonctions d'activation et de seuil 
-
-// Somme pondérée
-double perceptron_sum(constPerceptron *p, const double *entrées){
-    double Z = p->biais;
-    for(int i = 0; i < p->n_entrées;i++){
-       Z += p->poids[i] * entrées[i];
-     }
-     return Z;
-}
- 
-// Fonction d'activation(seuil)
-int step_fonction(double Z){
-    return (Z >= 0.0) ? 1 : 0;
+/* Score pour une classe */
+static double perceptron_score(const Perceptron *p,
+                               const double *x,
+                               int class_id) {
+    double z = p->biais[class_id];
+    for (int i = 0; i < p->nb_colonnes; i++)
+        z += p->weights[class_id][i] * x[i];
+    return z;
 }
 
-// Prediction complete 
-int perceptron_predict(const Perceptron *p,const double *entrées){
-    double Z = perceptron_sum(p, entrées);
-    return step_fonction(Z);
-}
- // Entrainement du proceptron pour le dataset
+/* Prédiction multi-classes */
+int perceptron_predict(const Perceptron *p, const double *x) {
+    int best_class = 0;
+    double best_score = perceptron_score(p, x, 0);
 
-// Mise à jour des poids pour entrainement 
-void perceptron_update(Perceptron *p, const double *entrées, int target) {
-    int y_pred = perceptron_predict(p, entrées);
-    int error = target - y_pred; // peut être -1, 0 ou 1
-
-    // Mise à jour des poids
-    for (int i = 0; i < p->n_entrées; i++) {
-        p->poids[i] += p->lr * error * entrées[i];
+    for (int c = 1; c < p->nb_classes; c++) {
+        double score = perceptron_score(p, x, c);
+        if (score > best_score) {
+            best_score = score;
+            best_class = c;
+        }
     }
-    // Mise à jour du biais
-    p->bias += p->lr * error;
+    return best_class;
 }
 
-// Entrainement sur plusieurs époques 
-void perceptron_train(Perceptron *p,
-                      const double *X, // taille: n_samples * n_entrées
-                      const int *y,    // taille: n_samples
-                      int n_samples,
-                      int n_epochs) {
+/* Entraînement One-vs-Rest */
+void perceptron_train(Perceptron *p, double **X, int *y, int nb_lignes, int n_epochs) {
     for (int epoch = 0; epoch < n_epochs; epoch++) {
-        int total_errors = 0;
+        int errors = 0;
 
-        for (int i = 0; i < n_samples; i++) {
-            const double *x_i = &X[i * p->n_entrées];
-            int target = y[i];
+        for (int i = 0; i < nb_lignes; i++) {
+            int y_pred = perceptron_predict(p, X[i]);
+            int y_true = y[i];
 
-            int y_pred = perceptron_predict(p, x_i);
-            int error = target - y_pred;
+            if (y_pred != y_true) {
+                errors++;
 
-            if (error != 0) {
-                total_errors++;
-                // mise à jour
-                for (int j = 0; j < p->n_entrées; j++) {
-                    p->poids[j] += p->lr * error * x_i[j];
-                }
-                p->biais += p->lr * error;
+                /* Mise à jour classe vraie */
+                for (int j = 0; j < p->nb_colonnes; j++)
+                    p->weights[y_true][j] += p->lr * X[i][j];
+                p->biais[y_true] += p->lr;
+
+                /* Mise à jour classe prédite */
+                for (int j = 0; j < p->nb_colonnes; j++)
+                    p->weights[y_pred][j] -= p->lr * X[i][j];
+                p->biais[y_pred] -= p->lr;
             }
         }
 
-        printf("Epoch %d, erreurs: %d\n", epoch, total_errors);
-        if (total_errors == 0) {
-            // convergence
+        printf("Epoch %d | erreurs = %d\n", epoch + 1, errors);
+        if (errors == 0)
             break;
-        }
     }
 }
- // Chargement et souvegarde du modele 
- void perceptron_save(const Perceptron *p, const char *filepath) {
-    FILE *f = fopen(filepath, "wb");
-    if (!f) {
-        perror("Erreur sauvegarde perceptron");
-        return;
-    }
-
-    fwrite(&p->n_entrées, sizeof(int), 1, f);
-    fwrite(&p->n_classes, sizeof(int), 1, f);
-    fwrite(&p->learning_rate, sizeof(double), 1, f);
-
-    for (int c = 0; c < p->n_classes; c++) {
-        fwrite(p->poids[c], sizeof(double), p->n_features, f);
-        fwrite(&p->biais[c], sizeof(double), 1, f);
-    }
-
-    fclose(f);
-}//teste
-
- 
