@@ -44,8 +44,8 @@ return p;
 void perceptron_free(Perceptron *p){
     if(!p) return;
    for (int i = 0; i < p->n_classes; i++)
-        free(p->weights[i]);
-    free(p->weights);
+        free(p->poids[i]);
+    free(p->poids);
     free(p->biais);
 }
 
@@ -136,6 +136,6 @@ void perceptron_train(Perceptron *p,
     }
 
     fclose(f);
-}
+}//teste
 
  
