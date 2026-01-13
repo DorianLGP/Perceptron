@@ -99,3 +99,47 @@ void perceptron_train(Perceptron *p, double **X, int *y, int nb_lignes, int n_ep
             break;
     }
 }
+
+Perceptron perceptron_load(const char *filepath) {
+    FILE *f = fopen(filepath, "rb");
+    if (!f) {
+        perror("Erreur chargement perceptron");
+        exit(EXIT_FAILURE);
+    }
+
+    Perceptron p;
+    fread(&p.nb_colonnes, sizeof(int), 1, f);
+    fread(&p.nb_classes, sizeof(int), 1, f);
+    fread(&p.lr, sizeof(double), 1, f);
+
+    p.weights = malloc(p.nb_classes * sizeof(double *));
+    p.biais = malloc(p.nb_classes * sizeof(double));
+
+    for (int c = 0; c < p.nb_classes; c++) {
+        p.weights[c] = malloc(p.nb_colonnes * sizeof(double));
+        fread(p.weights[c], sizeof(double), p.nb_colonnes, f);
+        fread(&p.biais[c], sizeof(double), 1, f);
+    }
+
+    fclose(f);
+    return p;
+}
+
+void perceptron_save(const Perceptron *p, const char *filepath) {
+    FILE *f = fopen(filepath, "wb");
+    if (!f) {
+        perror("Erreur sauvegarde perceptron");
+        return;
+    }
+
+    fwrite(&p->nb_colonnes, sizeof(int), 1, f);
+    fwrite(&p->nb_classes, sizeof(int), 1, f);
+    fwrite(&p->lr, sizeof(double), 1, f);
+
+    for (int c = 0; c < p->nb_classes; c++) {
+        fwrite(p->weights[c], sizeof(double), p->nb_colonnes, f);
+        fwrite(&p->biais[c], sizeof(double), 1, f);
+    }
+
+    fclose(f);
+}
