@@ -94,18 +94,14 @@ void free_dataset(Dataset *dataset) {
 }
 
 void print_dataset(const Dataset *dataset) {
-    printf("Dataset : %s\n", dataset->name);
-    printf("%d lignes, %d colonnes, %d classes\n", dataset->nb_lignes, dataset->nb_colonnes, dataset->nb_classes);
-
-    // Affiche les noms des colonnes si disponibles
-    if(dataset->feature_names) {
-        printf("Colonnes: ");
-        for(int j=0; j<dataset->nb_colonnes; j++) {
-            printf("[%s] ", dataset->feature_names[j]);
-        }
-        printf("\n");
+    for (int i = 0; i < dataset->nb_lignes; i++) {
+        printf("Echantillon %d : ",i);
+        for (int j = 0; j < dataset->nb_colonnes; j++)
+            printf("%.2f ", dataset->X[i][j]);
+        printf("-> %d\n", dataset->y[i]);
     }
 }
+
 
 void save_dataset_csv(const Dataset *d, const char *filepath) {
     FILE *f = fopen(filepath, "w");
