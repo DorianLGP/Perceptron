@@ -80,16 +80,16 @@ void perceptron_entrainement(Perceptron *p, double **X, int *y, int nb_lignes, i
 
             if (y_pred != y_true) {
                 errors++;
-for (int i = 0; i < nb_lignes; i++) {
-    int pred = perceptron_predict(p, x[i]);
-    int error = y[i] - pred;
+                for (int i = 0; i < nb_lignes; i++) {
+                    int pred = perceptron_predict(p, x[i]);
+                    int error = y[i] - pred;
 
-    for (int j = 0; j < p->nb_colonnes; j++) {
-        p->weights[j] += learning_rate * error * X[i][j];
-    }
+                    for (int j = 0; j < p->nb_colonnes; j++) {
+                        p->weights[j] += learning_rate * error * X[i][j];
+                    }
 
-    p->biais += lr * error;
-}
+                    p->biais += lr * error;
+                }
                 /* Mise à jour classe vraie */
                 for (int j = 0; j < p->nb_colonnes; j++)
                     p->weights[y_true][j] += p->lr * X[i][j];
