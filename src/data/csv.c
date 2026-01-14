@@ -14,71 +14,102 @@ Dataset load_csv(const char *filepath, const char *name) {
     }
 
     char ligne[MAX_LIGNE];
+    char header_copy[MAX_LIGNE]; 
+
     int nb_lignes = 0;
     int nb_colonnes = 0;
 
-    // Détection structure
+    // 1. Lecture de l'en-tête
     if(fgets(ligne, MAX_LIGNE, fichier)) {
+        // Copie de la ligne pour extraire les noms plus tard
+        strcpy(header_copy, ligne);
+        header_copy[strcspn(header_copy, "\r\n")] = 0; // Nettoyage du \n
+
         char *ptr = strtok(ligne, ",");
         while(ptr) {
             nb_colonnes++;
             ptr = strtok(NULL, ",");
         }
-        nb_colonnes--; // Le label est la dernière colonne
+        nb_colonnes--; // On retire la colonne Label
     }
 
-    while(fgets(ligne, MAX_LIGNE, fichier)) nb_lignes++;
-    
-    rewind(fichier);
+    // Compter les lignes de données
+    while(fgets(ligne, MAX_LIGNE, fichier)) {
+        nb_lignes++;
+    }
 
-    // Allocation
+    rewind(fichier); 
+
+    // 2. Allocation
     Dataset dataset;
     strcpy(dataset.name, name);
     dataset.nb_colonnes = nb_colonnes;
     dataset.nb_lignes = nb_lignes; 
     dataset.x = malloc(nb_lignes * sizeof(double *));
     dataset.y = malloc(nb_lignes * sizeof(int));
+    
+    // Allocation du tableau de noms
+    dataset.feature_names = malloc(nb_colonnes * sizeof(char*));
 
-    // Lecture
-    char labels_connus[MAX_LABELS][50];
+    // 3. Récupération des noms de colonnes
+    char *token_name = strtok(header_copy, ",");
+    for(int j = 0; j < nb_colonnes; j++) {
+        if(token_name) {
+            // On alloue exactement la taille nécessaire 
+            dataset.feature_names[j] = malloc(strlen(token_name) + 1);
+            strcpy(dataset.feature_names[j], token_name);
+            
+            token_name = strtok(NULL, ",");
+        } else {
+            // Sécurité si le nom est vide
+            dataset.feature_names[j] = malloc(8); // Taille de "Unknown" + 1
+            strcpy(dataset.feature_names[j], "Unknown");
+        }
+    }
+
+    // 4. Chargement des données
+    char labels_connus[MAX_LABELS][50]; 
     int nb_labels_trouves = 0;
 
-    fgets(ligne, MAX_LIGNE, fichier); // Skip l'entête
+    fgets(ligne, MAX_LIGNE, fichier); // On saute l'en-tête
 
     for(int i = 0; i < nb_lignes; i++) {
         if(fgets(ligne, MAX_LIGNE, fichier)) {
-            ligne[strcspn(ligne, "\r\n")] = 0; // Nettoyage de la ligne
+            ligne[strcspn(ligne, "\r\n")] = 0;
+
             dataset.x[i] = malloc(nb_colonnes * sizeof(double));
-            
-            char *token = strtok(ligne, ",");
+            char *strToken = strtok(ligne, ",");
+
+            // Colonnes X
             for(int j = 0; j < nb_colonnes; j++) {
-                if(token) {
-                    dataset.x[i][j] = atof(token);
-                    token = strtok(NULL, ",");
+                if(strToken) {
+                    dataset.x[i][j] = atof(strToken);
+                    strToken = strtok(NULL, ",");
                 }
             }
 
-            // Gestion Label
-            if(token) {
-                int id = -1;
+            // Label Y
+            if(strToken) {
+                int id_trouve = -1;
                 for(int k = 0; k < nb_labels_trouves; k++) {
-                    if(strcmp(labels_connus[k], token) == 0) {
-                        id = k;
+                    if(strcmp(labels_connus[k], strToken) == 0) {
+                        id_trouve = k;
                         break;
                     }
                 }
-                if(id == -1 && nb_labels_trouves < MAX_LABELS) {
-                    strcpy(labels_connus[nb_labels_trouves], token);
-                    id = nb_labels_trouves;
+
+                if(id_trouve == -1 && nb_labels_trouves < MAX_LABELS) {
+                    strcpy(labels_connus[nb_labels_trouves], strToken);
+                    id_trouve = nb_labels_trouves;
                     nb_labels_trouves++;
-                    printf("Label trouve: %s -> ID %d\n", token, id);
                 }
-                dataset.y[i] = id;
+                
+                dataset.y[i] = id_trouve;
             }
         }
     }
 
-    dataset.nb_classes = nb_labels_trouves; 
+    dataset.nb_classes = nb_labels_trouves;
     fclose(fichier);
     return dataset;
 }
