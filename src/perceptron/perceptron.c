@@ -25,6 +25,7 @@ Perceptron *perceptron_create(int nb_colonnes, int nb_classes, double lr) {
         p->biais[c] = 0.0;
 
         for (int j = 0; j < nb_colonnes; j++) {
+            // Initialisation aléatoire petite
             p->weights[c][j] = ((double)rand() / RAND_MAX) - 0.5;
         }
     }
@@ -44,7 +45,7 @@ void perceptron_free(Perceptron *p) {
     free(p);
 }
 
-/* Score pour une classe */
+/* Score pour une classe (Produit scalaire + biais) */
 static double perceptron_score(const Perceptron *p, const double *x, int class_id) {
     double z = p->biais[class_id];
     for (int i = 0; i < p->nb_colonnes; i++)
@@ -52,7 +53,7 @@ static double perceptron_score(const Perceptron *p, const double *x, int class_i
     return z;
 }
 
-/* Prédiction multi-classes */
+/* Prédiction multi-classes (Argmax) */
 int perceptron_predict(const Perceptron *p, const double *x) {
     int best_class = 0;
     double best_score = perceptron_score(p, x, 0);
@@ -68,7 +69,7 @@ int perceptron_predict(const Perceptron *p, const double *x) {
 }
 
 /* Entraînement One-vs-Rest */
-void perceptron_entrainement(Perceptron *p, double **X, int *y, int nb_lignes, int n_epochs, double lr) {
+void perceptron_entrainement(Perceptron *p, double **X, int *y, int nb_lignes, int n_epochs) {
     for (int epoch = 0; epoch < n_epochs; epoch++) {
         int errors = 0;
 
@@ -78,74 +79,59 @@ void perceptron_entrainement(Perceptron *p, double **X, int *y, int nb_lignes, i
 
             if (y_pred != y_true) {
                 errors++;
-                for (int i = 0; i < nb_lignes; i++) {
-                    int pred = perceptron_predict(p, x[i]);
-                    int error = y[i] - pred;
 
-                    for (int j = 0; j < p->nb_colonnes; j++) {
-                        p->weights[j] += learning_rate * error * X[i][j];
-                    }
-
-                    p->biais += lr * error;
-                }
-                /* Mise à jour classe vraie */
-                for (int j = 0; j < p->nb_colonnes; j++)
+                // 1. Renforcer la classe VRAIE (y_true)
+                // w = w + lr * x
+                for (int j = 0; j < p->nb_colonnes; j++) {
                     p->weights[y_true][j] += p->lr * X[i][j];
+                }
                 p->biais[y_true] += p->lr;
 
-                /* Mise à jour classe prédite */
-                for (int j = 0; j < p->nb_colonnes; j++)
+                // 2. Pénaliser la classe FAUSSE (y_pred)
+                // w = w - lr * x
+                for (int j = 0; j < p->nb_colonnes; j++) {
                     p->weights[y_pred][j] -= p->lr * X[i][j];
+                }
                 p->biais[y_pred] -= p->lr;
             }
         }
 
-        printf("Epoch %d | erreurs = %d\n", epoch + 1, errors);
-        if (errors == 0)
-            break;
+        // printf("Epoch %d | erreurs = %d\n", epoch + 1, errors);
+
+        if (errors == 0) break; // Arrêt anticipé si convergence
     }
 }
 
-Perceptron perceptron_load(const char *filepath) {
-    FILE *f = fopen(filepath, "rb");
-    if (!f) {
-        perror("Erreur chargement perceptron");
-        exit(EXIT_FAILURE);
-    }
-
-    Perceptron p;
-    fread(&p.nb_colonnes, sizeof(int), 1, f);
-    fread(&p.nb_classes, sizeof(int), 1, f);
-    fread(&p.lr, sizeof(double), 1, f);
-
-    p.weights = malloc(p.nb_classes * sizeof(double *));
-    p.biais = malloc(p.nb_classes * sizeof(double));
-
-    for (int c = 0; c < p.nb_classes; c++) {
-        p.weights[c] = malloc(p.nb_colonnes * sizeof(double));
-        fread(p.weights[c], sizeof(double), p.nb_colonnes, f);
-        fread(&p.biais[c], sizeof(double), 1, f);
-    }
-
-    fclose(f);
-    return p;
-}
-
+/* Chargement / Sauvegardes inchangées mais inclus pour compilation complète */
 void perceptron_save(const Perceptron *p, const char *filepath) {
     FILE *f = fopen(filepath, "wb");
-    if (!f) {
-        perror("Erreur sauvegarde perceptron");
-        return;
-    }
-
+    if (!f) { perror("Erreur sauvegarde"); return; }
     fwrite(&p->nb_colonnes, sizeof(int), 1, f);
     fwrite(&p->nb_classes, sizeof(int), 1, f);
     fwrite(&p->lr, sizeof(double), 1, f);
-
     for (int c = 0; c < p->nb_classes; c++) {
         fwrite(p->weights[c], sizeof(double), p->nb_colonnes, f);
         fwrite(&p->biais[c], sizeof(double), 1, f);
     }
-
     fclose(f);
 }
+
+Perceptron *perceptron_load(const char *filepath) {
+    FILE *f = fopen(filepath, "rb");
+    if (!f) { perror("Erreur chargement"); return NULL; }
+
+    int nb_col, nb_cl;
+    double lr;
+    fread(&nb_col, sizeof(int), 1, f);
+    fread(&nb_cl, sizeof(int), 1, f);
+    fread(&lr, sizeof(double), 1, f);
+
+    Perceptron *p = perceptron_create(nb_col, nb_cl, lr);
+    for (int c = 0; c < p->nb_classes; c++) {
+        fread(p->weights[c], sizeof(double), p->nb_colonnes, f);
+        fread(&p->biais[c], sizeof(double), 1, f);
+    }
+    fclose(f);
+    return p;
+}
+ 
