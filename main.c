@@ -5,23 +5,19 @@
 
 // Fonction utilitaire pour afficher le contenu brut (utile pour déboguer)
 void debug_print_content(const Dataset *d) {
-    printf("--- Apercu du contenu (max 10 lignes) ---\n");
-    int limit = (d->nb_lignes > 10) ? 10 : d->nb_lignes;
+    printf("--- Apercu du contenu ---\n");
     
-    for (int i = 0; i < limit; i++) {
+    for (int i = 0; i < d->nb_lignes; i++) {
         printf("Ligne %02d | X: [ ", i);
         for (int j = 0; j < d->nb_colonnes; j++) {
             printf("%.2f ", d->x[i][j]);
         }
         printf("] -> Y: %d\n", d->y[i]);
     }
-    if (d->nb_lignes > limit) printf("... (%d autres lignes masquées)\n", d->nb_lignes - limit);
     printf("-----------------------------------------\n");
 }
 
 int main() {
-    // 1. Initialisation aléatoire
-    srand(time(NULL));
 
     // Chemin vers ton fichier (relatif à la racine où tu lances ./perceptron)
     const char *filepath = "data/csv_exemple.csv";
