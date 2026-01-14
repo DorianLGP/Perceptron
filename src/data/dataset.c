@@ -100,6 +100,7 @@ void print_dataset(const Dataset *dataset) {
             printf("%.2f ", dataset->x[i][j]);
         printf("-> %d\n", dataset->y[i]);
     }
+    printf("\n");
 }
 
 
