@@ -2,8 +2,7 @@
 #include "training.h"
 
 
-static double compute_accuracy(const Perceptron *p,
-                               const Dataset *dataset) {
+static double compute_accuracy(const Perceptron *p, const Dataset *dataset) {
     int correct = 0;
 
     for (int i = 0; i < dataset->nb_lignes; i++) {
@@ -20,11 +19,7 @@ TrainingLog *train_perceptron(Perceptron *p, const Dataset *train, const Dataset
     if (!logs) return NULL;
 
     for (int e = 0; e < epochs; e++) {
-        perceptron_train(p,
-                          train->x,
-                          train->y,
-                          train->nb_lignes,
-                          lr);
+        perceptron_train(p, train->x, train->y, train->nb_lignes, lr);
 
         logs[e].epoch = e + 1;
         logs[e].train_accuracy = compute_accuracy(p, train);
