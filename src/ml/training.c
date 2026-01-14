@@ -15,7 +15,7 @@ static double compute_accuracy(const Perceptron *p,
     return (double)correct / dataset->nb_lignes;
 }
 
-TrainingLog *train_perceptron(Perceptron *p, const Dataset *train, const Dataset *test, int epochs, int *log_size) {
+TrainingLog *train_perceptron(Perceptron *p, const Dataset *train, const Dataset *test, int epochs, int *log_size , double lr) {
     TrainingLog *logs = malloc(epochs * sizeof(TrainingLog));
     if (!logs) return NULL;
 
@@ -24,11 +24,17 @@ TrainingLog *train_perceptron(Perceptron *p, const Dataset *train, const Dataset
                           train->x,
                           train->y,
                           train->nb_lignes,
-                          1);
+                          lr);
 
         logs[e].epoch = e + 1;
         logs[e].train_accuracy = compute_accuracy(p, train);
         logs[e].test_accuracy  = compute_accuracy(p, test);
+
+        printf("Epoch %d | Train acc: %.2f | Test acc: %.2f\n",
+               logs[e].epoch,
+               logs[e].train_accuracy,
+               logs[e].test_accuracy);
+
     }
 
     *log_size = epochs;
