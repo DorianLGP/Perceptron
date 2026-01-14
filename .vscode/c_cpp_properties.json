@@ -5,7 +5,9 @@
             "includePath": [
                 "${workspaceFolder}/**",
                 "${workspaceFolder}/src/data",
-                "${workspaceFolder}/src/stats"
+                "${workspaceFolder}/src/stats",
+                "${workspaceFolder}/src/viz",
+                "${workspaceFolder}/src/perceptron"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/gcc",
