@@ -1,60 +1,95 @@
+Challenge technique 3A - Perceptron
+
+GOMA Dorian
+SOUMELONG EBEMBO Frank 
+
+1. Architecture du projet
+
+Le projet repose sur une architecture modulaire stricte garantissant l’encapsulation des fonctionnalités et la maintenabilité du code.
+
 perceptron_c/
 │
 ├── Makefile
-├── README.md
-├── main.c
+├── Readme.md
 │
-├── data/
-│   └── datasets/  Fichiers csv bruts│
-│       
-├── models/
-│   └── perceptrons/       Entrainement du modèle
+├── data/                 ← données brutes (hors code)
+│   └── iris_simple.csv   # Tous les fichiers .csv seront stockées ici
 │
-├── src/
+├── models/               ← persistance des modèles
+│   └── perceptrons/      #  Modèles de perceptron entraînés
 │
-│   ├── cli/
-│   │   ├── cli.c
-│   │   └── cli.h
-│
-│   ├── data/       Gestion des données 
-│   │   ├── csv.c
+├── src/                  ← CODE UNIQUEMENT
+│   ├── main.c            # Point d'entrée du code 
+│   │
+│   ├── interface/        ← interface utilisateur (CLI)
+│   │   ├── interface.c   # Gestion des menus, affichage,...
+│   │   └── interface.h
+│   │
+│   ├── data/             ← gestion des données
+│   │   ├── csv.c         # Conversion de fichiers CSV en structures internes
 │   │   ├── csv.h
-│   │   ├── dataset.c
+│   │   ├── dataset.c     # Gestion mémoire et manipulation des jeux de données
 │   │   └── dataset.h
-│
-│   ├── stats/
-│   │   ├── stats.c
-│   │   └── stats.h
-│
-│   ├── ml/          Coeur du perceptron
-│   │   ├── perceptron.c
+│   │
+│   ├── perceptron/       ← machine learning
+│   │   ├── perceptron.c  # Implémentation du perceptron multi-classes
 │   │   ├── perceptron.h
-│   │   ├── training.c
+│   │   ├── training.c    # Entraînement et évaluation du perceptron
 │   │   └── training.h
-│
-│   ├── viz/  Affichage nuage de points
-│   │   ├── plot.c
-│   │   └── plot.h
+│   │
+│   ├── stats/            ← statistiques descriptives
+│   │   ├── stats.c       # Calcul de statistiques (moyenne, médiane, écart-type)
+│   │   └── stats.h
+│   │
+│   └── viz/              ← visualisation
+│       ├── plot.c        # Géneration de graphiques (gnuplot)
+│       └── plot.h
 
-Fonctions importantes : 
-Dataset load_csv(const char *filepath, const char *name); → Charge le CSV
+2. Structures de données
 
-DatasetSplit split_dataset(const Dataset *dataset, double ratio); → Divise le CSV selon le ratio 
+La définition de ces structures au sein des fichiers .h facilite leur utilisation par pointeur dans les différents modules.
 
-void free_dataset(Dataset *dataset);  → Libere la memoire
+A. Structure Dataset (dataset.h)
+Il regroupe les données brutes, les résultats attendus et les informations descriptives nécessaires au modèle.
 
-void print_dataset(const Dataset *dataset); → Affiche le csv
+typedef struct {
+    double **x;      # Matrice 2D pour le staockage des données
+    int *y;          # Vecteur des labels cibles pour chaque échantillon
+    int nb_lignes;   # Nombre total d'exemples dans le jeu de données
+    int nb_colonnes; # Nombre de caractéristiques 
+    int nb_classes;  # Nombre de catégories distinctes pour la classification
+    char name[100];  # Nom du dataset
+} Dataset;
 
-Perceptron perceptron_init(int nb_colonnes, int nb_classes, double lr);
+B. Structure Dataset_Split (dataset.h)
+Il permet de séparer les données qui serviront à l'entraiînement ou le test du Perceptron
 
-// prediction
-void perceptron_free(Perceptron *p);
-int perceptron_predict(const Perceptron *p, const double *x);-> Fonctions de la prediction complete 
+typedef struct {
+    Dataset entrainement; # Sous-ensemble utilisé pour ajuster les poids du modèle
+    Dataset test;         # Sous-ensemble utilisé pour évaluer la performance finale
+    double split_ratio;   # Proportion des données  allouée à l'entraînement
+} Dataset_Split;
 
-// Chargement et sauvegarde 
-void perceptron_save(const Perceptron *p, const char *filepath);
-Perceptron perceptron_load(const char *filepath);
- 
-Répartition : 
-Dorian : Gestion des données 
-Frank : Perceptron
+C. Structure Perceptron (perceptron.h)
+Il s'agit du modèle mathématique que nous utilisons 
+
+typedef struct {
+    int nb_colonnes;     // Nombre de colonnes
+    int nb_classes;      // Nombre de classes
+    double **weights;   // Poids
+    double *biais;       // Biais 
+    double lr;          // Learning rate
+} Perceptron;
+
+
+D. Structure TrainingLog
+La structure TrainingLog fait office d'historique de performance : elle enregistre, pour chaque étape de l'apprentissage (epoch), le taux de réussite du modèle sur les données d'entraînement et de test afin d'en analyser la progression.
+
+typedef struct {
+    int epoch;
+    double train_accuracy;
+    double test_accuracy;
+} TrainingLog;
+
+
+
