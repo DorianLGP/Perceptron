@@ -97,7 +97,7 @@ void print_dataset(const Dataset *dataset) {
     for (int i = 0; i < dataset->nb_lignes; i++) {
         printf("Echantillon %d : ",i);
         for (int j = 0; j < dataset->nb_colonnes; j++)
-            printf("%.2f ", dataset->X[i][j]);
+            printf("%.2f ", dataset->x[i][j]);
         printf("-> %d\n", dataset->y[i]);
     }
 }
