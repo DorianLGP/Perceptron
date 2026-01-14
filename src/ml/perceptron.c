@@ -45,9 +45,7 @@ void perceptron_free(Perceptron *p) {
 }
 
 /* Score pour une classe */
-static double perceptron_score(const Perceptron *p,
-                               const double *x,
-                               int class_id) {
+static double perceptron_score(const Perceptron *p, const double *x, int class_id) {
     double z = p->biais[class_id];
     for (int i = 0; i < p->nb_colonnes; i++)
         z += p->weights[class_id][i] * x[i];
@@ -70,7 +68,7 @@ int perceptron_predict(const Perceptron *p, const double *x) {
 }
 
 /* Entraînement One-vs-Rest */
-void perceptron_entrainement(Perceptron *p, double **X, int *y, int nb_lignes, int n_epochs, double lr ) {
+void perceptron_entrainement(Perceptron *p, double **X, int *y, int nb_lignes, int n_epochs, double lr) {
     for (int epoch = 0; epoch < n_epochs; epoch++) {
         int errors = 0;
 
