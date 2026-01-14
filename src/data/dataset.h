@@ -25,4 +25,6 @@ void free_dataset(Dataset *dataset);
 
 void print_dataset(const Dataset *dataset);
 
+void save_dataset_csv(const Dataset *d, const char *filepath);
+
 #endif
