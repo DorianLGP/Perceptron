@@ -8,6 +8,7 @@ typedef struct {
     int nb_colonnes;
     int nb_classes;
     char name[100];
+    char **nom_colonnes;
 } Dataset;
 
 typedef struct {
@@ -23,5 +24,7 @@ Dataset_Split split_dataset(const Dataset *dataset, double ratio);
 void free_dataset(Dataset *dataset);
 
 void print_dataset(const Dataset *dataset);
+
+void save_dataset_csv(const Dataset *d, const char *filepath);
 
 #endif
