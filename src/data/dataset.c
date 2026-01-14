@@ -105,24 +105,25 @@ void print_dataset(const Dataset *dataset) {
         }
         printf("\n");
     }
+}
 
-    void save_dataset_csv(const Dataset *d, const char *filepath) {
-        FILE *f = fopen(filepath, "w");
-        if (!f) { 
-            perror("Erreur sauvegarde CSV"); 
-            return; 
-        }
+void save_dataset_csv(const Dataset *d, const char *filepath) {
+    FILE *f = fopen(filepath, "w");
+    if (!f) { 
+        perror("Erreur sauvegarde CSV"); 
+        return; 
+    }
 
-        if (d->feature_names) { // On vérifie s'il y'a une entête
-            for (int j = 0; j < d->nb_colonnes; j++) fprintf(f, "%s,", d->feature_names[j]);
-            fprintf(f, "label\n");
-        }
+    if (d->feature_names) { // On vérifie s'il y'a une entête
+        for (int j = 0; j < d->nb_colonnes; j++) fprintf(f, "%s,", d->feature_names[j]);
+        fprintf(f, "label\n");
+    }
 
-        // Insertion des données  
-        for (int i = 0; i < d->nb_lignes; i++) {
-            for (int j = 0; j < d->nb_colonnes; j++) fprintf(f, "%.4f,", d->x[i][j]);
-            fprintf(f, "%d\n", d->y[i]);
-        }
+    // Insertion des données  
+    for (int i = 0; i < d->nb_lignes; i++) {
+        for (int j = 0; j < d->nb_colonnes; j++) fprintf(f, "%.4f,", d->x[i][j]);
+        fprintf(f, "%d\n", d->y[i]);
+    }
     fclose(f);
     printf("-> Fichier sauvegarde : %s\n", filepath);
     }
