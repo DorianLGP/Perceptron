@@ -9,9 +9,9 @@ double moyenne(double *valeurs, int n) {
     return somme / n;
 }
 
-double mediane(double *valeus, int n) {
+double mediane(double *valeurs, int n) {
     double *tmp = malloc(n * sizeof(double));
-    for (int i = 0; i < n; i++) tmp[i] = valeus[i];
+    for (int i = 0; i < n; i++) tmp[i] = valeurs[i];
 
     for (int i = 0; i < n - 1; i++)
         for (int j = i + 1; j < n; j++)
