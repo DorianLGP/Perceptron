@@ -91,48 +91,41 @@ void plot_interactive_boundary(const Dataset *dataset, const Perceptron *p) {
     int f1 = 0;
     int f2 = 1;
 
-    if (dataset->nb_colonnes > 2) {
-        printf(" Selection des axes pour le graphique\n");
-        printf("Le dataset contient %d colonnes. Choisissez-en 2 pour la visualisation.\n", dataset->nb_colonnes);
+    if (dataset->nb_colonnes < 2) {
+        printf("Erreur: Dataset a moins de 2 colonnes.\n");
+        return;
+    }
 
-        // Affiche la liste des colonnes
+    if (dataset->nb_colonnes > 2) {
+        printf("=== Selection des axes ===\n");
         for (int i = 0; i < dataset->nb_colonnes; i++) {
             char *name = (dataset->feature_names) ? dataset->feature_names[i] : "Inconnu";
             printf("[%d] : %s\n", i, name);
         }
 
+        // Boucle X
         while (1) {
-            printf("Entrez l'index pour l'axe X : ");
-            if (scanf("%d", &f1) == 1 && f1 >= 0 && f1 < dataset->nb_colonnes) {
-                break;
-            }
-            printf("Erreur : Index invalide. Reessayez.\n");
-
-            int c; 
-            while ((c = getchar()) != '\n' && c != EOF); 
+            printf("Axe X (index) : ");
+            if (scanf("%d", &f1) == 1 && f1 >= 0 && f1 < dataset->nb_colonnes) break;
+            printf("Index invalide.\n");
+            int c; while ((c = getchar()) != '\n' && c != EOF); // Vide buffer
         }
 
-        // Boucle de saisie pour Y
+        // Boucle Y
         while (1) {
-            printf("Entrez l'index pour l'axe Y : ");
+            printf("Axe Y (index) : ");
             if (scanf("%d", &f2) == 1 && f2 >= 0 && f2 < dataset->nb_colonnes) {
                 if (f1 != f2) break;
-                else printf("Erreur : Choisissez un index different de X.\n");
+                printf("Choisissez un index different de X.\n");
             } else {
-                printf("Erreur : Index invalide.\n");
+                printf("Index invalide.\n");
             }
-            int c; 
-            while ((c = getchar()) != '\n' && c != EOF);
+            int c; while ((c = getchar()) != '\n' && c != EOF);
         }
-
-        printf("Generation du graphique...\n");
-        plot_decision_boundary(dataset, p, f1, f2);
-    
-        printf("Ouverture du graphique...\n");
-    system("xdg-open plot.png"); 
-}
+    }
 
     printf("Generation du graphique (%d vs %d)...\n", f1, f2);
     plot_decision_boundary(dataset, p, f1, f2);
-    printf("Graphique enregistre dans 'plot.png'.\n");
+    printf("Graphique enregistre dans 'plot.png'. Tentative d'ouverture...\n");
+    system("xdg-open plot.png"); 
 }
