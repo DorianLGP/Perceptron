@@ -62,7 +62,7 @@ typedef struct {
 } Dataset;
 
 B. Structure Dataset_Split (dataset.h)
-Il permet de séparer les données qui serviront à l'entraiînement ou le test du Perceptron
+Il permet de séparer les données qui serviront à l'entraiînement ou le test du Perceptron.
 
 typedef struct {
     Dataset entrainement; # Sous-ensemble utilisé pour ajuster les poids du modèle
@@ -71,7 +71,7 @@ typedef struct {
 } Dataset_Split;
 
 C. Structure Perceptron (perceptron.h)
-Il s'agit du modèle mathématique que nous utilisons 
+Il s'agit du modèle mathématique que nous utilisons.
 
 typedef struct {
     int nb_colonnes;     // Nombre de colonnes
@@ -90,6 +90,86 @@ typedef struct {
     double train_accuracy;
     double test_accuracy;
 } TrainingLog;
+
+3.  Modules et Prototype fonctionnels
+
+Module CSV (csv.c/csv.h)
+Il sert notamment à charger le fichier et enregistrer les données 
+
+    → Dataset load_csv(const char *filepath, const char *name)
+        Elle analyse la structure du fichier, alloue dynamiquement la mémoire nécessaire, et convertit les étiquettes textuelles en identifiants numériques pour permettre au Perceptron de traiter les informations.
+
+Module Dataset (dataset.c/dataset.h)
+Il permet de ranger dans les structures correspondantes les données.
+
+    → static void shuffle(int *indices, int n) {
+        Mélange aléatoirement les indices du jeu de données pour garantir que l'ordre des exemples n'influence pas l'apprentissage du modèle.
+
+    → Dataset_Split split_dataset(const Dataset *dataset, double ratio);
+        Divise le jeu de données en deux sous-ensembles distincts (entraînement et test) selon un ratio défini, tout en créant de nouvelles copies en mémoire.
+
+    → void free_dataset(Dataset *dataset);
+        Désalloue proprement toute la mémoire dynamique occupée par les matrices et les vecteurs de la structure afin d'éviter les fuites mémoire.
+
+    → void print_dataset(const Dataset *dataset);
+        Affiche de manière structurée le contenu du dataset pour vérifier l'intégrité des données chargées.
+
+Module Perceptron (perceptron.c/perceptron.h)
+Il est à la création du perceptron et de notre modèle
+
+    → Perceptron *perceptron_create(int nb_colonnes, int nb_classes, double lr);
+        Initialise le modèle en réservant la mémoire nécessaire et en attribuant des poids aléatoires à chaque connexion.
+
+    → void perceptron_free(Perceptron *p);
+        Libère toute la mémoire dynamique (poids et biais) allouée au modèle.
+
+    → static double perceptron_score(const Perceptron *p, const double *x, int class_id)
+        Calcule le signal de sortie pour une classe donnée en effectuant un produit scalaire entre les caractéristiques d'entrée et les poids associés.
+
+    → int perceptron_predict(const Perceptron *p, const double *x);
+        Compare les scores de toutes les classes disponibles et renvoie l'indice de celle qui obtient le résultat le plus élevé.
+
+    → void perceptron_entrainement(Perceptron *p, double **X, int *y, int nb_lignes, int n_epochs);
+        Ajuste les poids et les biais de manière itérative en récompensant la classe correcte et en pénalisant la mauvaise classe lors d'une erreur de prédiction.
+
+    → void perceptron_save(const Perceptron *p, const char *filepath);
+        Archive l'intelligence du modèle (poids et paramètres) dans un fichier binaire pour pouvoir le réutiliser plus tard sans le réentraîner.
+    
+    → Perceptron *perceptron_load(const char *filepath);
+        Restaure un modèle précédemment sauvegardé à partir d'un fichier binaire pour effectuer des prédictions immédiates.
+
+Module Training(training.c/training.h)
+Il permet d'entraîner le modèle.
+
+    → static double compute_accuracy(const Perceptron *p, const Dataset *dataset)
+        Calcule le pourcentage de bonnes prédictions en comparant les résultats du perceptron avec les véritables étiquettes du jeu de données.
+
+    → TrainingLog *entrainement_perceptron(Perceptron *p, const Dataset *entrainement, const Dataset *test, int epochs, int *log_size);
+        Pilote l'apprentissage sur plusieurs époques, tout en mesurant et en stockant l'évolution des performances du modèle dans un journal de bord.
+
+Module statistiques(stats.c/stats.h)
+Il permet donc d'afficher les statistiques des colonnes.
+
+    → double moyenne(double *valeurs, int n);
+        Calcule la moyenne de la colonne en divisant la somme totale de ses éléments par leur nombre.
+
+    → double mediane(double *valeurs, int n);
+        Trie les données pour identifier la valeur qui sépare l'échantillon en deux parties égales.
+
+    → double ecart_type(double *valeurs, int n);
+        Mesure la dispersion des données autour de la moyenne afin d'évaluer la variabilité ou l'homogénéité des caractéristiques du jeu de données.
+
+    → void dataset_stats(const Dataset *dataset);
+        Parcourt chaque colonne du dataset pour extraire et afficher une synthèse des indicateurs statistiques (moyenne, médiane, écart-type) de chaque caractéristique.
+
+
+4. Logique de l'interface
+
+
+
+
+
+
 
 
 
