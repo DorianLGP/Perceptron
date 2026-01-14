@@ -126,5 +126,4 @@ void save_dataset_csv(const Dataset *d, const char *filepath) {
     }
     fclose(f);
     printf("-> Fichier sauvegarde : %s\n", filepath);
-    }
 }
