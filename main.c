@@ -21,7 +21,6 @@ int main() {
     printf("Taille Test         : %d lignes\n", split.test.nb_lignes);
 
     // Nettoyage de la mémoire
-    // Note : Pense à libérer aussi les datasets du split si nécessaire
     free_dataset(&ds);
 
     return 0;
