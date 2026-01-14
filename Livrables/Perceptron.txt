@@ -2,6 +2,8 @@ perceptron_c/
 │
 ├── Makefile
 ├── README.md
+├── main.c
+│
 ├── data/
 │   └── datasets/  Fichiers csv bruts│
 │       
@@ -9,7 +11,6 @@ perceptron_c/
 │   └── perceptrons/       Entrainement du modèle
 │
 ├── src/
-│   ├── main.c
 │
 │   ├── cli/
 │   │   ├── cli.c
@@ -34,13 +35,6 @@ perceptron_c/
 │   ├── viz/  Affichage nuage de points
 │   │   ├── plot.c
 │   │   └── plot.h
-│
-│   └── utils/ Fonctions
-│       ├── file_io.c
-│       ├── file_io.h
-│       ├── math_utils.c
-│       └── math_utils.h
-
 
 Fonctions importantes : 
 Dataset load_csv(const char *filepath, const char *name); → Charge le CSV
