@@ -1,46 +1,64 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include "src/data/dataset.h"
-#include "src/data/csv.h"
+#include "dataset.h" // Le Makefile trouve ce fichier dans src/data/
+
+// Fonction utilitaire pour afficher le contenu brut (utile pour déboguer)
+void debug_print_content(const Dataset *d) {
+    printf("--- Apercu du contenu (max 10 lignes) ---\n");
+    int limit = (d->nb_lignes > 10) ? 10 : d->nb_lignes;
+    
+    for (int i = 0; i < limit; i++) {
+        printf("Ligne %02d | X: [ ", i);
+        for (int j = 0; j < d->nb_colonnes; j++) {
+            printf("%.2f ", d->x[i][j]);
+        }
+        printf("] -> Y: %d\n", d->y[i]);
+    }
+    if (d->nb_lignes > limit) printf("... (%d autres lignes masquées)\n", d->nb_lignes - limit);
+    printf("-----------------------------------------\n");
+}
 
 int main() {
+    // 1. Initialisation aléatoire
+    srand(time(NULL));
+
+    // Chemin vers ton fichier (relatif à la racine où tu lances ./perceptron)
     const char *filepath = "data/csv_exemple.csv";
-    const char *dataset_name = "Iris Mini Dataset";
-    int epochs;
-    double learning_rate;
 
-    printf("--- Chargement du fichier CSV ---\n");
-    Dataset ds = load_csv(filepath, dataset_name);
+    printf("\n=== TEST MODULE DATA AVEC '%s' ===\n\n", filepath);
 
-    printf("\n--- Affichage du Dataset Complet ---\n");
-    print_dataset(&ds);
+    // --- ÉTAPE 1 : Chargement ---
+    printf("[1] Chargement du CSV...\n");
+    // Note : Si le fichier n'existe pas, load_csv arrêtera le programme (exit)
+    Dataset d = load_csv(filepath, "Dataset Exemple");
+    
+    // Affichage des métadonnées
+    print_dataset(&d);
+    
+    // Affichage d'un aperçu des données chargées
+    debug_print_content(&d);
 
-    printf("\n\n--- Test du Split (80%% Train, 20%% Test) ---\n");
-    Dataset_Split split = split_dataset(&ds, 0.8);
+    // --- ÉTAPE 2 : Split Train/Test ---
+    printf("\n[2] Division Train/Test (Ratio 0.8)...\n");
+    Dataset_Split split = split_dataset(&d, 0.8);
 
-    printf("Taille Entrainement : %d lignes\n", split.entrainement.nb_lignes);
-    printf("Taille Test         : %d lignes\n", split.test.nb_lignes);
- 
-    printf("Entrez le nombre d'epochs : ");
-    scanf("%d", &epochs);
+    printf(" -> Train : %d lignes\n", split.entrainement.nb_lignes);
+    printf(" -> Test  : %d lignes\n", split.test.nb_lignes);
 
-    printf("Entrez le learning rate (ex: 0.1) : ");
-    scanf("%lf", &lr);
+    // --- ÉTAPE 3 : Sauvegarde pour vérification ---
+    printf("\n[3] Sauvegarde des resultats dans 'data/'...\n");
+    save_dataset_csv(&split.entrainement, "data/debug_train.csv");
+    save_dataset_csv(&split.test, "data/debug_test.csv");
+    printf("✅ Fichiers 'debug_train.csv' et 'debug_test.csv' générés.\n");
 
-    int log_size;
-    TrainingLog *logs = train_perceptron(&p, &train, &test, epochs, lr, &log_size);
+    // --- ÉTAPE 4 : Nettoyage ---
+    printf("\n[4] Libération de la mémoire...\n");
+    free_dataset(&split.entrainement);
+    free_dataset(&split.test);
+    free_dataset(&d);
 
-    // Affichage final
-    printf("\n=== Resultats finaux ===\n");
-    printf("Train accuracy: %.2f\n", logs[log_size - 1].train_accuracy);
-    printf("Test accuracy : %.2f\n", logs[log_size - 1].test_accuracy);
-
-    free(logs);
-
-    // Nettoyage de la mémoire
-    // Note : Pense à libérer aussi les datasets du split si nécessaire
-    free_dataset(&ds);
+    printf("✅ Fin du test avec succès.\n");
 
     return 0;
 }
