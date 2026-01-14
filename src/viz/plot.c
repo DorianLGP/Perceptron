@@ -124,8 +124,11 @@ void plot_interactive_boundary(const Dataset *dataset, const Perceptron *p) {
         }
     }
 
+    // 3. Génération du graphique
     printf("Generation du graphique (%d vs %d)...\n", f1, f2);
     plot_decision_boundary(dataset, p, f1, f2);
     printf("Graphique enregistre dans 'plot.png'. Tentative d'ouverture...\n");
+    
+    // Commande selon l'OS
     system("xdg-open plot.png"); 
 }
