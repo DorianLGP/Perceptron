@@ -8,6 +8,7 @@ typedef struct {
     int nb_colonnes;
     int nb_classes;
     char name[100];
+    char **nom_colonnes;
 } Dataset;
 
 typedef struct {
