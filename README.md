@@ -11,7 +11,7 @@ Il propose une interface pour importer des ensembles de données au format CSV, 
 1. Cloner le projet
 Téléchargez le code sur votre ordinateur :
 
-git clone [https://gitlab. esiea.fr/goma/perceptron]
+git clone [https://gitlab.esiea.fr/goma/perceptron]
 cd perceptron
 
 ### Compilation
