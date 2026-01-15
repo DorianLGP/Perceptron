@@ -3,7 +3,6 @@
 #include <string.h>
 #include "../viz/plot.h"
 
-// Couleurs Gnuplot
 static const char *colors[] = {"'blue'", "'red'", "'green'", "'cyan'", "'magenta'", "'yellow'"};
 #define MAX_CLASSES_PLOT 10
 
