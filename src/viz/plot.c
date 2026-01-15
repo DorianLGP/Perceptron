@@ -7,7 +7,7 @@
 #include "src/perceptron/perceptron.h"
 
 // Définition des couleurs fixes pour distinguer les classes
-static const char *colors[] = {"'blue'", "'red'", "'green'", "'purple'", "'orange'", "'cyan'"};
+static const char *colors[] = {"'blue'", "'red'", "'green'"};
 #define MAX_CLASSES_PLOT 10
 
 static void export_points_split(const Dataset *dataset, int f1, int f2) {
