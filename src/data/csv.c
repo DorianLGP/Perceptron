@@ -20,9 +20,9 @@ Dataset load_csv(const char *filepath, const char *name) {
     int nb_lignes = 0;
     int nb_colonnes = 0;
 
-    // 1. Lecture de l'en-tête
+    // Lecture de l'en-tête
     if(fgets(ligne, MAX_LIGNE, fichier)) {
-        // Copie de la ligne pour extraire les noms plus tard
+        // Copie de la ligne pour extraire les noms 
         strcpy(header_copy, ligne);
         header_copy[strcspn(header_copy, "\r\n")] = 0; // Nettoyage du \n
 
@@ -39,7 +39,7 @@ Dataset load_csv(const char *filepath, const char *name) {
         nb_lignes++;
     }
 
-    rewind(fichier); 
+    rewind(fichier); // On revient au début 
 
     // 2. Allocation
     Dataset dataset;
@@ -52,7 +52,7 @@ Dataset load_csv(const char *filepath, const char *name) {
     // Allocation du tableau de noms
     dataset.feature_names = malloc(nb_colonnes * sizeof(char*));
 
-    // 3. Récupération des noms de colonnes
+    // Récupération des noms de colonnes
     char *token_name = strtok(header_copy, ",");
     for(int j = 0; j < nb_colonnes; j++) {
         if(token_name) {
@@ -63,12 +63,12 @@ Dataset load_csv(const char *filepath, const char *name) {
             token_name = strtok(NULL, ",");
         } else {
             // Sécurité si le nom est vide
-            dataset.feature_names[j] = malloc(8); // Taille de "Unknown" + 1
-            strcpy(dataset.feature_names[j], "Unknown");
+            dataset.feature_names[j] = malloc(8); // Taille de "Inconnu" + 1
+            strcpy(dataset.feature_names[j], "Inconnu");
         }
     }
 
-    // 4. Chargement des données
+    // Chargement des données
     char labels_connus[MAX_LABELS][50]; 
     int nb_labels_trouves = 0;
 

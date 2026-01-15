@@ -323,11 +323,27 @@ void lancement_interface() {
                         if(modele_actuel) {
                             perceptron_free(modele_actuel);
                         }
+                        
+                        // --- AJOUT : Reset des logs ---
+                        if(log_actuel) {
+                            free(log_actuel);
+                            log_actuel = NULL;
+                        }
+                        log_count = 0;
+                        // -----------------------------
+
                         modele_actuel = p;
-                        printf("Modèle chargé\n");
-                        printf("-> %d colonnes, %d classes et lr : %lf\n", p->nb_colonnes, p->nb_classes, p->lr);
+                        printf("Modèle chargé avec succès !\n");
+                        printf("-> %d colonnes (features)\n", p->nb_colonnes);
+                        printf("-> %d classes\n", p->nb_classes);
+                        printf("-> Learning Rate : %lf\n", p->lr);
+
+                        if(dataset_actuel && (dataset_actuel->nb_colonnes != p->nb_colonnes)) {
+                            printf("Ce modèle n'est pas compatible avec le dataset actuel (%d vs %d colonnes).\n", p->nb_colonnes, dataset_actuel->nb_colonnes);
+                        }
+
                     } else {
-                        printf("Echec du chargement\n");
+                        printf("Echec du chargement. Vérifiez que le fichier existe.\n");
                     }
                 }
                 break;

@@ -3,7 +3,7 @@
 #include <string.h>
 #include "dataset.h"
 
-static void shuffle(int *indices, int n) {
+static void shuffle(int *indices, int n) { // Mélange les indices
     for(int i = n-1; i > 0; i--) {
         int j = rand() % (i+1);
         int tmp = indices[i];
@@ -12,7 +12,7 @@ static void shuffle(int *indices, int n) {
     }
 }
 
-Dataset_Split split_dataset(const Dataset *dataset, double ratio) {
+Dataset_Split split_dataset(const Dataset *dataset, double ratio) { // Divise la partie entrainement et test
     int nb_entrainement = (int) (dataset->nb_lignes * ratio);
     int nb_test = dataset->nb_lignes - nb_entrainement;
 
@@ -68,7 +68,7 @@ Dataset_Split split_dataset(const Dataset *dataset, double ratio) {
 void free_dataset(Dataset *dataset) {
     if (dataset == NULL) return;
 
-    if (dataset->x != NULL) {
+    if (dataset->x != NULL) { // Pour liberer les colonnnes
         for (int i = 0; i < dataset->nb_lignes; i++) {
             free(dataset->x[i]);
         }
@@ -76,12 +76,12 @@ void free_dataset(Dataset *dataset) {
         dataset->x = NULL;
     }
 
-    if (dataset->y != NULL) {
+    if (dataset->y != NULL) { // Pour liberer le label
         free(dataset->y);
         dataset->y = NULL;
     }
 
-    if (dataset->feature_names != NULL) {
+    if (dataset->feature_names != NULL) { // Liberer les noms
         for(int j = 0; j < dataset->nb_colonnes; j++) {
             free(dataset->feature_names[j]);
         }
@@ -93,9 +93,9 @@ void free_dataset(Dataset *dataset) {
     dataset->nb_colonnes = 0;
 }
 
-void print_dataset(const Dataset *dataset) {
+void print_dataset(const Dataset *dataset) { // Afficher le dataset
     for (int i = 0; i < dataset->nb_lignes; i++) {
-        printf("Echantillon %d : ",i);
+        printf("Echantillon %d : ",i + 1);
         for (int j = 0; j < dataset->nb_colonnes; j++)
             printf("%.2f ", dataset->x[i][j]);
         printf("-> %d\n", dataset->y[i]);
@@ -104,7 +104,7 @@ void print_dataset(const Dataset *dataset) {
 }
 
 
-void save_dataset_csv(const Dataset *d, const char *filepath) {
+void save_dataset_csv(const Dataset *d, const char *filepath) { // Sauvegarder le dataset
     FILE *f = fopen(filepath, "w");
     if (!f) { 
         perror("Erreur sauvegarde CSV"); 
