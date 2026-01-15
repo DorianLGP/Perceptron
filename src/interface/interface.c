@@ -342,8 +342,8 @@ void lancement_interface() {
 
                         printf("    %03d    |   %d   |   %d   | %s\n", i, attendu, prediction, (prediction == attendu) ? "Ok" : "Non");
                     }
-                        double acc = (double)correct / total * 100;
-                        printf("\nPrécision totale : %lf % (%d/%d corrects)\n", acc, correct, total);
+                    double acc = (double)correct / total * 100;
+                    printf("\nPrécision totale : %lf % (%d/%d corrects)\n", acc, correct, total);
                 }
                 break;
             
