@@ -93,5 +93,7 @@ Pour exécuter ce projet, vous aurez besoin de :
     └── viz/ Génération du graphique
 
 Projet élaboré dans le cadre du module "Challenges Techniques 1" à l'ESIEA par :
-→ GOMA Dorian
+
+→ GOMA Dorian  
+
 → SOUMELONG EBEMBO Frank
