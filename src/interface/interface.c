@@ -42,14 +42,14 @@ void liberer_memoire_dataset() {
 }
 
 void afficher_version() {
-    printf("\n\t\tVERSION DU PROJET\n"); 
+    printf("\n\tVERSION DU PROJET\n"); 
     printf("Projet Perceptron version 1.0\n");
     printf("ESIEA 3A - Challenges techniques 1\n");
     printf("Effectué par Goma Dorian et SOUMELONG EBEMBO Frank\n");
 }
 
 void afficher_aide(){
-    printf("\n\t\t MANUEL D'UTILISATION\n");
+    printf("\n\tMANUEL D'UTILISATION\n");
     printf("1. Chargez un fichier CSV (Option 3)\n");
     printf("2. Visualisez les données (Options 5 et 6)\n");
     printf("3. Initialisez le Percepetron (Option 7)\n");
@@ -62,7 +62,7 @@ void load_new_dataset() {
     liberer_memoire_dataset();
 
     char filename[256];
-    char chemin[256];
+    char chemin[512]; // Augmenté pour éviter les warnings de buffer overflow
     char nom[100];
     float ratio; 
 
@@ -79,10 +79,14 @@ void load_new_dataset() {
     printf("\nImportation de %s...\n", chemin);
 
     dataset_actuel = malloc(sizeof(Dataset));
+    if (dataset_actuel == NULL) {
+        printf("Erreur d'allocation mémoire.\n");
+        return;
+    }
     *dataset_actuel = load_csv(chemin, nom);
 
     if(dataset_actuel->nb_lignes == 0) {
-        printf("Fichier non trouvé. Vérifiez le nom.\n");
+        printf("Fichier non trouvé ou vide. Vérifiez le nom.\n");
         free(dataset_actuel);
         dataset_actuel = NULL;
         return;
@@ -114,9 +118,15 @@ void afficher_datasets(const Dataset *d, const char *titre) {
         return;
     }
 
+    // CORRECTION : Affichage du titre pour utiliser le paramètre
+    if(titre) {
+        printf("\n--- %s ---\n", titre);
+    }
+
     if(d->feature_names) {
         printf("\nLes classes sont : ");
-        for(int i = 0; i < d->nb_colonnes; d++) {
+        // CORRECTION IMPORTANTE : i++ au lieu de d++
+        for(int i = 0; i < d->nb_colonnes; i++) {
             printf("%s ", d->feature_names[i]);
         }
     }
@@ -163,8 +173,9 @@ void liste_datasets() {
 
     if(dataset_split_actuel) {
         printf("Repartition : Entrainement : %d échantillons / Test : %d échantillons\n", dataset_split_actuel->entrainement.nb_lignes, dataset_split_actuel->test.nb_lignes);
+        // Note: Tu passais deux fois "entrainement" dans ton code original, j'ai corrigé pour afficher "test" le deuxième coup
         afficher_datasets(&dataset_split_actuel->entrainement,"Jeu entrainement");
-        afficher_datasets(&dataset_split_actuel->entrainement,"Jeu test");
+        afficher_datasets(&dataset_split_actuel->test,"Jeu test");
     }
 }
 
@@ -241,7 +252,7 @@ void lancement_interface() {
                     }
 
                     double lr;
-                    printf("Le dataset contient %d classes et %d colonnes", dataset_actuel->nb_classes, dataset_actuel->nb_colonnes);
+                    printf("Le dataset contient %d classes et %d colonnes\n", dataset_actuel->nb_classes, dataset_actuel->nb_colonnes);
 
                     printf("Saisir le Taux d'Apprentissage (Learning Rate) : ");
                     scanf("%lf",&lr);
@@ -266,8 +277,8 @@ void lancement_interface() {
                         free(log_actuel);
                     }
                         log_actuel = train_perceptron(modele_actuel, &dataset_split_actuel->entrainement, &dataset_split_actuel->test, nb_epochs, &log_count);
-                        printf("Précision sur Entrainement : %.2f", log_actuel[log_count-1].train_accuracy * 100);
-                        printf("Précision sur Test : %.2f", log_actuel[log_count-1].test_accuracy * 100);
+                        printf("Précision sur Entrainement : %.2f%%\n", log_actuel[log_count-1].train_accuracy * 100);
+                        printf("Précision sur Test : %.2f%%\n", log_actuel[log_count-1].test_accuracy * 100);
                 }
                 break;
             
@@ -285,27 +296,27 @@ void lancement_interface() {
                         continue;
                     }
 
-                    if(choix == 0 && choix == 1) {
+                    if(sous_choix != 1 && sous_choix != 2) {
                         printf("Choix invalide\n");
                     }
-                } while(choix != 0 && choix != 1);
+                } while(sous_choix != 1 && sous_choix != 2);
 
                 char nom_fichier[256];
-                char chemin[256];
+                char chemin[512]; // Augmenté pour éviter overflow
                 if(sous_choix == 1) {
                     if(!modele_actuel){
                         printf("Aucun modèle en mémoire à sauvegarder\n");
                     } else {
                         printf("Nom du fichier de sauvegarde : ");
                         scanf("%255s",nom_fichier);
-                        sprintf(chemin, "models/perceptron/%s", nom_fichier);
+                        sprintf(chemin, "models/perceptron/%s.bin", nom_fichier);
                         perceptron_save(modele_actuel,chemin);
                         printf("Modèle sauvegardé dans %s",chemin);
                     }
                 } else if(sous_choix == 2) {
                     printf("Nom du fichier à charger : ");
                     scanf("%255s", nom_fichier);
-                    sprintf(chemin, "models/perceptron/%s", nom_fichier);
+                    sprintf(chemin, "models/perceptron/%s.bin", nom_fichier);
 
                     Perceptron *p = perceptron_load(chemin);
                     if(p) {
@@ -343,15 +354,31 @@ void lancement_interface() {
                         printf("    %03d    |   %d   |   %d   | %s\n", i, attendu, prediction, (prediction == attendu) ? "Ok" : "Non");
                     }
                     double acc = (double)correct / total * 100;
-                    printf("\nPrécision totale : %lf % (%d/%d corrects)\n", acc, correct, total);
+                    printf("\nPrécision totale : %lf%% (%d/%d corrects)\n", acc, correct, total);
                 }
                 break;
             
             case 11 :
-            
+                if(!log_actuel || log_count == 0) {
+                    printf("\nAucun historique. Lancez un entraînement (Option 8)\n");
+                } else {
+                    printf("\n\t\tHISTORIQUE ENTRAINEMENT(%d epochs)\n",log_count);
+                    printf(" Epoch | Train Acc | Test Acc\n");
+
+                    for(int i = 0; i < log_count; i++) {
+                        printf("  %d  |   %5.1f%%   | %5.1f%%  \n", log_actuel[i].epoch, log_actuel[i].train_accuracy * 100.0, log_actuel[i].test_accuracy * 100.0);
+                    }
+                }
                 break;
 
             case 12 :
+                if(!dataset_actuel) {
+                    printf("\nAucun dataset actuellement chargé\n"); // CORRECTION: printf
+                } else if (!modele_actuel) {
+                    printf("\nAucun perceptron en mémoire\n");
+                } else {
+                    plot_interactive_boundary(dataset_actuel, modele_actuel);
+                }
                 break;
             
             case 13: 

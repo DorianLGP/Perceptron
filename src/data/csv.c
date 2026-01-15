@@ -10,7 +10,8 @@ Dataset load_csv(const char *filepath, const char *name) {
     FILE *fichier = fopen(filepath, "r");
     if(!fichier) {
         perror("Erreur ouverture fichier CSV");
-        exit(EXIT_FAILURE);
+        Dataset vide = {0};
+        return vide;
     }
 
     char ligne[MAX_LIGNE];

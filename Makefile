@@ -28,30 +28,26 @@ all: directories $(BIN_NAME)
 
 # Édition des liens
 $(BIN_NAME): $(OBJS)
-	@echo "🔄 Édition des liens..."
 	$(CC) $(OBJS) -o $@ $(LDFLAGS)
-	@echo "✅ Compilation terminée ! Lance-le avec : ./$(BIN_NAME)"
+	@echo "Compilation terminée ! Lance-le avec : ./$(BIN_NAME)"
 
 # Compilation des objets
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
-	@echo "🔨 Compilation de $<..."
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # --- 5. Utilitaires ---
 
 directories:
 	@mkdir -p $(BUILD_DIR)
-	@mkdir -p models/perceptrons
+	@mkdir -p models/perceptron
 
 clean:
-	@echo "🧹 Nettoyage..."
 	rm -rf $(BUILD_DIR) $(BIN_NAME)
 
 re: clean all
 
 run: all
-	@echo "🚀 Lancement..."
 	./$(BIN_NAME)
 
 memcheck: all
