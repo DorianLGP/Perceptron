@@ -267,17 +267,17 @@ void lancement_interface() {
 
             case 8 : 
                 if(!modele_actuel) {
-                    printf("Perceptron non initialisé\n");
+                    printf("\nPerceptron non initialisé\n");
                 } else if (!dataset_split_actuel) {
-                    printf("Le datset n'est pas divisé\n");
+                    printf("\nLe datset n'est pas divisé\n");
                 } else {
-                    printf("Demarrage de l'entrainement sur %d epochs",nb_epochs);
+                    printf("\nDemarrage de l'entrainement sur %d epochs\n",nb_epochs);
 
                     if(log_actuel) {
                         free(log_actuel);
                     }
                         log_actuel = train_perceptron(modele_actuel, &dataset_split_actuel->entrainement, &dataset_split_actuel->test, nb_epochs, &log_count);
-                        printf("Précision sur Entrainement : %.2f%%\n", log_actuel[log_count-1].train_accuracy * 100);
+                        printf("\nPrécision sur Entrainement : %.2f%%\n", log_actuel[log_count-1].train_accuracy * 100);
                         printf("Précision sur Test : %.2f%%\n", log_actuel[log_count-1].test_accuracy * 100);
                 }
                 break;
@@ -302,7 +302,7 @@ void lancement_interface() {
                 } while(sous_choix != 1 && sous_choix != 2);
 
                 char nom_fichier[256];
-                char chemin[512]; // Augmenté pour éviter overflow
+                char chemin[512];
                 if(sous_choix == 1) {
                     if(!modele_actuel){
                         printf("Aucun modèle en mémoire à sauvegarder\n");
@@ -336,7 +336,7 @@ void lancement_interface() {
                 if(!modele_actuel || !dataset_split_actuel) {
                     printf("\nModèle ou données de test manquantes\n");
                 } else {
-                    printf("\n\t\tTésultst jeu de test\n");
+                    printf("\n\t\tRésultst jeu de test\n");
                     
                     int correct = 0;
                     int total = dataset_split_actuel->test.nb_lignes;
@@ -354,7 +354,7 @@ void lancement_interface() {
                         printf("    %03d    |   %d   |   %d   | %s\n", i, attendu, prediction, (prediction == attendu) ? "Ok" : "Non");
                     }
                     double acc = (double)correct / total * 100;
-                    printf("\nPrécision totale : %lf%% (%d/%d corrects)\n", acc, correct, total);
+                    printf("\nPrécision totale : %.2lf%% (%d/%d corrects)\n", acc, correct, total);
                 }
                 break;
             
