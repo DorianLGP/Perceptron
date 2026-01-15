@@ -1,12 +1,12 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "plot.h"
+#include <string.h>
+#include "../viz/plot.h"
 
 // Couleurs Gnuplot
 static const char *colors[] = {"'blue'", "'red'", "'green'", "'cyan'", "'magenta'", "'yellow'"};
 #define MAX_CLASSES_PLOT 10
 
-/* --- 1. Export des Points séparés par classe --- */
 static void export_points_split(const Dataset *dataset, int f1, int f2) {
     FILE *files[MAX_CLASSES_PLOT] = {NULL};
     char filename[64];
@@ -16,6 +16,7 @@ static void export_points_split(const Dataset *dataset, int f1, int f2) {
         files[c] = fopen(filename, "w");
     }
 
+    // Répartit les points dans les bons fichiers
     for(int i = 0; i < dataset->nb_lignes; i++) {
         int label = dataset->y[i];
         if (label < MAX_CLASSES_PLOT && files[label]) {
@@ -24,16 +25,18 @@ static void export_points_split(const Dataset *dataset, int f1, int f2) {
     }
 
     for (int c = 0; c < dataset->nb_classes && c < MAX_CLASSES_PLOT; c++) {
-        if (files[c]) fclose(files[c]);
+        if (files[c]) {
+            fclose(files[c]);
+        }
     }
 }
 
-/* --- 2. Export de la Grille (Avec moyennes pour les axes ignorés) --- */
+/* Export de la Grille de décision */
 static void export_decision_grid(const Dataset *dataset, const Perceptron *p, int f1, int f2) {
     FILE *f = fopen("boundary_grid.dat", "w");
     if(!f) return;
 
-    // A. Calcul des bornes
+    // A. Calcul des bornes (min/max) pour le zoom
     double min1 = dataset->x[0][f1], max1 = min1;
     double min2 = dataset->x[0][f2], max2 = min2;
 
@@ -43,20 +46,34 @@ static void export_decision_grid(const Dataset *dataset, const Perceptron *p, in
         if (dataset->x[i][f2] < min2) min2 = dataset->x[i][f2];
         if (dataset->x[i][f2] > max2) max2 = dataset->x[i][f2];
     }
+    
+    
     double margin1 = (max1 - min1) * 0.1; double margin2 = (max2 - min2) * 0.1;
     min1 -= margin1; max1 += margin1; min2 -= margin2; max2 += margin2;
 
-    // B. Moyennes
+    // B. Moyennes des autres colonnes 
     double *means = calloc(dataset->nb_colonnes, sizeof(double));
+    if (!means) { 
+        fclose(f); 
+        return; 
+    } 
+
     for (int j = 0; j < dataset->nb_colonnes; j++) {
         double sum = 0.0;
-        for (int i = 0; i < dataset->nb_lignes; i++) sum += dataset->x[i][j];
+        for (int i = 0; i < dataset->nb_lignes; i++) {
+            sum += dataset->x[i][j];
+        }
         means[j] = sum / dataset->nb_lignes;
     }
 
-    // C. Grille
+    // C. Génération de la grille
     int resolution = 150;
     double *x_vec = malloc(p->nb_colonnes * sizeof(double));
+    if (!x_vec) { 
+        free(means); 
+        fclose(f); 
+        return; 
+    } 
 
     for (int i = 0; i <= resolution; i++) {
         double a = min1 + (i * (max1 - min1) / resolution);
@@ -77,102 +94,167 @@ static void export_decision_grid(const Dataset *dataset, const Perceptron *p, in
     fclose(f);
 }
 
-/* --- 3. Script Gnuplot (CORRIGÉ : Appels séparés pour éviter les warnings) --- */
-static void generate_2d_plot_script(const Dataset *dataset, int f1, int f2) {
+
+/* Script pour la Frontière de Décision et Points */
+static void generate_boundary_script(const Dataset *dataset, int f1, int f2) {
     FILE *f = fopen("plot.gp", "w");
     if(!f) return;
 
     char *name1 = (dataset->feature_names) ? dataset->feature_names[f1] : "Axe X";
     char *name2 = (dataset->feature_names) ? dataset->feature_names[f2] : "Axe Y";
 
-    // 1. Configuration globale
     fprintf(f, "set terminal png size 1000,800 enhanced font 'Arial,12'\n");
-    fprintf(f, "set output 'plot.png'\n");
+    fprintf(f, "set output 'plot_boundary.png'\n");
     
-    // 2. Titres (Ici on passe les arguments proprement)
-    fprintf(f, "set title 'Visualisation : %s vs %s'\n", name1, name2);
+    fprintf(f, "set title 'Frontière de Décision : %s et %s'\n", name1, name2);
     fprintf(f, "set xlabel '%s'\n", name1);
     fprintf(f, "set ylabel '%s'\n", name2);
-
-    // 3. Paramètres visuels
     fprintf(f, "set grid\nset key off\n");
     
-    // 4. Extraction des contours (La Droite)
+    // Configuration de la carte de chaleur / contours pour la frontière
     fprintf(f, "set view map\nunset surface\nset contour base\n");
     fprintf(f, "set cntrparam levels discrete 0.5, 1.5, 2.5\n");
     fprintf(f, "set table 'contours.txt'\n");
     fprintf(f, "splot 'boundary_grid.dat' using 1:2:3 notitle\n");
     fprintf(f, "unset table\n");
     
-    // 5. Commande PLOT (La Droite + Les Points)
+    // Plot final : Lignes de contours + Points
     fprintf(f, "plot 'contours.txt' with lines lw 4 lc rgb 'black' notitle, \\\n");
 
-    // Ajout dynamique des fichiers de points par classe
     for (int c = 0; c < dataset->nb_classes && c < MAX_CLASSES_PLOT; c++) {
-        fprintf(f, "     'points_c%d.dat' with points pt 7 ps 3.0 lc rgb %s notitle", 
-                c, colors[c % 6]);
-        
-        // Ajoute une virgule si ce n'est pas le dernier élément
-        if (c < dataset->nb_classes - 1 && c < MAX_CLASSES_PLOT - 1) {
-            fprintf(f, ", \\\n");
-        }
+        fprintf(f, "     'points_c%d.dat' with points pt 7 ps 2.0 lc rgb %s title 'Classe %d'", 
+                c, colors[c % 6], c);
+        if (c < dataset->nb_classes - 1 && c < MAX_CLASSES_PLOT - 1) fprintf(f, ", \\\n");
     }
     fprintf(f, "\n");
-
     fclose(f);
 }
 
-static void open_image() {
-    printf("Graphique enregistre dans 'plot.png'. Ouverture...\n");
-    #ifdef _WIN32
-        system("start plot.png");
-    #elif __APPLE__
-        system("open plot.png");
-    #else
-        system("xdg-open plot.png"); 
-    #endif
+/* Script pour le Nuage de points SIMPLE (Option 6) */
+static void generate_scatter_script(const Dataset *dataset, int f1, int f2) {
+    FILE *f = fopen("plot_scatter.gp", "w");
+    if(!f) return;
+
+    char *name1 = (dataset->feature_names) ? dataset->feature_names[f1] : "Axe X";
+    char *name2 = (dataset->feature_names) ? dataset->feature_names[f2] : "Axe Y";
+
+    fprintf(f, "set terminal png size 1000,800 enhanced font 'Arial,12'\n");
+    fprintf(f, "set output 'plot_scatter.png'\n");
+    
+    fprintf(f, "set title 'Visualisation Données : %s vs %s'\n", name1, name2);
+    fprintf(f, "set xlabel '%s'\n", name1);
+    fprintf(f, "set ylabel '%s'\n", name2);
+    fprintf(f, "set grid\nset key top right\n");
+    
+    // Plot final : Juste les points
+    fprintf(f, "plot ");
+    for (int c = 0; c < dataset->nb_classes && c < MAX_CLASSES_PLOT; c++) {
+        fprintf(f, "'points_c%d.dat' with points pt 7 ps 2.0 lc rgb %s title 'Classe %d'", 
+                c, colors[c % 6], c);
+        if (c < dataset->nb_classes - 1 && c < MAX_CLASSES_PLOT - 1) fprintf(f, ", \\\n     ");
+    }
+    fprintf(f, "\n");
+    fclose(f);
 }
 
-/* --- Fonctions Publiques --- */
-
-void plot_decision_boundary(const Dataset *dataset, const Perceptron *p, int f1, int f2) {
-    export_points_split(dataset, f1, f2);
-    export_decision_grid(dataset, p, f1, f2);
-    generate_2d_plot_script(dataset, f1, f2);
-    system("gnuplot plot.gp");
+/* Fonction pour ouvrir l'image (Version Linux uniquement) */
+static void open_image(const char *filename) {
+    printf("Graphique généré : %s. Ouverture...\n", filename);
+    char command[256];
+    
+    // Sur Linux, xdg-open est la commande standard pour ouvrir un fichier avec l'app par défaut
+    snprintf(command, sizeof(command), "xdg-open %s", filename); 
+    system(command);
 }
 
+/* OPTION 12 : Frontière de décision */
 void plot_interactive_boundary(const Dataset *dataset, const Perceptron *p) {
-    if (dataset->nb_colonnes < 2) return;
+    if (dataset->nb_colonnes < 2) {
+        printf("Pas assez de colonnes pour afficher (min 2).\n");
+        return;
+    }
+    
     int f1 = 0, f2 = 1;
 
-    // Vide le buffer clavier
-    int c; while ((c = getchar()) != '\n' && c != EOF);
+    int c; 
+    while ((c = getchar()) != '\n' && c != EOF);
 
     if (dataset->nb_colonnes > 2) {
-        printf("\n=== Selection des axes ===\n");
+        printf("\n\tChoix des axes pour la Frontière \n");
         for (int i = 0; i < dataset->nb_colonnes; i++) {
             printf("[%d] : %s\n", i, (dataset->feature_names) ? dataset->feature_names[i] : "Inconnu");
         }
 
-        while (1) {
-            printf("Axe X (0-%d) : ", dataset->nb_colonnes - 1);
-            if (scanf("%d", &f1) == 1 && f1 >= 0 && f1 < dataset->nb_colonnes) break;
-            while (getchar() != '\n');
-        }
-        while (1) {
-            printf("Axe Y (0-%d) : ", dataset->nb_colonnes - 1);
-            if (scanf("%d", &f2) == 1 && f2 >= 0 && f2 < dataset->nb_colonnes && f1 != f2) break;
-            printf("Invalide.\n");
-            while (getchar() != '\n');
-        }
+        printf("Axe X (0-%d) : ", dataset->nb_colonnes - 1);
+        scanf("%d", &f1);
+        
+        printf("Axe Y (0-%d) : ", dataset->nb_colonnes - 1);
+        scanf("%d", &f2);
     }
-    printf("Generation : Points + Droite (%d vs %d)...\n", f1, f2);
-    plot_decision_boundary(dataset, p, f1, f2);
-    open_image();
-    // Nettoyage
+    
+    printf("Génération de la frontière (%d et %d)...\n", f1, f2);
+    
+    // 1. Export données
+    export_points_split(dataset, f1, f2);
+    export_decision_grid(dataset, p, f1, f2);
+    
+    // 2. Génération script et exécution
+    generate_boundary_script(dataset, f1, f2);
+    system("gnuplot plot.gp");
+    
+    // 3. Ouverture
+    open_image("plot_boundary.png");
+    
+    // 4. Nettoyage (Version Linux : rm)
     system("rm points_c*.dat boundary_grid.dat contours.txt plot.gp");
 }
 
-void plot_dataset_2d(const Dataset *d, int f1, int f2) { (void)d; (void)f1; (void)f2; }
-void plot_interactive_scatter(const Dataset *d) { (void)d; }
+/* OPTION 6 : Nuage de points simple */
+void plot_interactive_scatter(const Dataset *dataset) {
+    if (!dataset || dataset->nb_colonnes < 2) {
+        printf("Dataset invalide ou pas assez de colonnes.\n");
+        return;
+    }
+
+    int f1 = 0, f2 = 1;
+
+    // Vide buffer
+    int c; 
+    while ((c = getchar()) != '\n' && c != EOF);
+
+    if (dataset->nb_colonnes > 2) {
+        printf("\n=== Visualisation 2D (Scatter Plot) ===\n");
+        for (int i = 0; i < dataset->nb_colonnes; i++) {
+            printf("[%d] : %s\n", i, (dataset->feature_names) ? dataset->feature_names[i] : "Inconnu");
+        }
+
+        printf("Axe X (0-%d) : ", dataset->nb_colonnes - 1);
+        scanf("%d", &f1);
+        
+        printf("Axe Y (0-%d) : ", dataset->nb_colonnes - 1);
+        scanf("%d", &f2);
+    }
+
+    printf("Génération du graphique des points (%d vs %d)...\n", f1, f2);
+
+    // 1. Export des points seulement
+    export_points_split(dataset, f1, f2);
+
+    // 2. Génération script SIMPLE et exécution
+    generate_scatter_script(dataset, f1, f2);
+    system("gnuplot plot_scatter.gp");
+
+    // 3. Ouverture
+    open_image("plot_scatter.png");
+
+    // 4. Nettoyage (Version Linux : rm)
+    system("rm points_c*.dat plot_scatter.gp");
+}
+
+void plot_dataset_2d(const Dataset *d, int f1, int f2) {
+    if(!d) return;
+    export_points_split(d, f1, f2);
+    generate_scatter_script(d, f1, f2);
+    system("gnuplot plot_scatter.gp");
+    open_image("plot_scatter.png");
+}
