@@ -26,7 +26,8 @@ Perceptron *perceptron_create(int nb_colonnes, int nb_classes, double lr) {
 
         for (int j = 0; j < nb_colonnes; j++) {
             // Initialisation aléatoire petite
-            p->weights[c][j] = ((double)rand() / RAND_MAX) - 0.5;
+        double scale = 1.0 / sqrt(nb_colonnes);
+p->weights[c][j] = ((double)rand() / RAND_MAX) * 2*scale - scale;
         }
     }
 
@@ -37,19 +38,25 @@ Perceptron *perceptron_create(int nb_colonnes, int nb_classes, double lr) {
 void perceptron_free(Perceptron *p) {
     if (!p) return;
 
-    for (int c = 0; c < p->nb_classes; c++)
-        free(p->weights[c]);
-
-    free(p->weights);
-    free(p->biais);
-    free(p);
+    for (int c = 0; c < nb_classes; c++) {
+    p->weights[c] = malloc(nb_colonnes * sizeof(double));
+    if (!p->weights[c]) {
+        for (int k = 0; k < c; k++) free(p->weights[k]);
+        free(p->weights);
+        free(p->biais);
+        free(p);
+        return NULL;
+    }
+  }
 }
 
 /* Score pour une classe (Produit scalaire + biais) */
-static double perceptron_score(const Perceptron *p, const double *x, int class_id) {
+static inline double perceptron_score(const Perceptron *p, const double *x, int class_id) {
+    const double *w = p->weights[class_id];
     double z = p->biais[class_id];
+
     for (int i = 0; i < p->nb_colonnes; i++)
-        z += p->weights[class_id][i] * x[i];
+        z += w[i] * x[i];
     return z;
 }
 
