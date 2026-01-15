@@ -46,11 +46,13 @@ Option 10 (Test) : Évaluez la précision sur les données non encore vues.
 
 Option 12 (Visualisation) : Affichez la frontière de décision (Nécessite Gnuplot).
 
+Option 13 (GIF) : Permet de voir l'évolution de la droite de décision lors des sessions d'entraînement
+
 ##### Technologies utilisées
 
 Langage : C
 
-Visualisation : Gnuplot
+Visualisation : Gnuplot et ImageMagick
 
 Bibliothèques : Standard C (math. h, stdio. h, stdlib. h, string. h)
 
@@ -65,6 +67,7 @@ Pour exécuter ce projet, vous aurez besoin de :
 - Make pour construire le projet
 - GNUPlot pour la visualisation
 - Système d'exploitation Linux pour certaines commandes
+- ImageMagick pour la création du GIF 
 
 → Structure du projet
 
