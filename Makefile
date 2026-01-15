@@ -11,32 +11,29 @@ LDFLAGS = -lm
 SRC_DIR = src
 BUILD_DIR = build
 
-# >>> MODIFICATION ICI : Nom de l'exécutable <<<
 BIN_NAME = perceptron
 
 # Liste des sous-modules (dossiers dans src/)
 MODULES = interface data perceptron stats viz
 
-# --- 3. Découverte Automatique des Sources ---
+
 SRC_DIRS = $(SRC_DIR) $(addprefix $(SRC_DIR)/, $(MODULES))
 SRCS = $(foreach dir, $(SRC_DIRS), $(wildcard $(dir)/*.c))
 OBJS = $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRCS))
 
-# --- 4. Règles Principales ---
 
 all: directories $(BIN_NAME)
 
-# Édition des liens
+
 $(BIN_NAME): $(OBJS)
 	$(CC) $(OBJS) -o $@ $(LDFLAGS)
 	@echo "Compilation terminée ! Lance-le avec : ./$(BIN_NAME)"
 
-# Compilation des objets
+
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-# --- 5. Utilitaires ---
 
 directories:
 	@mkdir -p $(BUILD_DIR)

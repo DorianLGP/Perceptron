@@ -3,21 +3,24 @@
 #include <stdio.h>
 #include "stats.h"
 
-double moyenne(double *valeurs, int n) {
+double moyenne(double *valeurs, int n) { 
     double somme = 0.0;
     for (int i = 0; i < n; i++) somme += valeurs[i];
     return somme / n;
 }
 
 double mediane(double *valeurs, int n) {
-    // Copie du tableau pour ne pas modifier l'original
+    // Copie du tableau 
     double *tmp = malloc(n * sizeof(double));
-    if (!tmp) return 0.0; // Sécurité allocation
+    if (!tmp) {
+        return 0.0; 
+    }
 
-    for (int i = 0; i < n; i++) tmp[i] = valeurs[i];
+    for (int i = 0; i < n; i++) {
+        tmp[i] = valeurs[i];
+    }
 
-    // Tri à bulles (Bubble Sort)
-    // AJOUT DES ACCOLADES ICI POUR CORRIGER LE WARNING
+    //Algo de tri simple pour avoir les valeurs dans l'ordre
     for (int i = 0; i < n - 1; i++) {
         for (int j = i + 1; j < n; j++) {
             if (tmp[i] > tmp[j]) {
@@ -28,23 +31,22 @@ double mediane(double *valeurs, int n) {
         }
     }
 
-    // Calcul de la médiane (bien en dehors de la boucle)
-    double m = (n % 2 == 0) ?
-               (tmp[n/2 - 1] + tmp[n/2]) / 2.0 :
-               tmp[n/2];
-
+    // Calcul de la médiane 
+    double m = (n % 2 == 0) ? (tmp[n/2 - 1] + tmp[n/2]) / 2.0 : tmp[n/2];
     free(tmp);
     return m;
 }
 
+//Calcul de l'écart-type
 double ecart_type(double *valeurs, int n) {
     double m = moyenne(valeurs, n);
     double s = 0.0;
     for (int i = 0; i < n; i++)
-        s += (valeurs[i] - m) * (valeurs[i] - m);
+        s += (valeurs[i] - m) * (valeurs[i] - m); 
     return sqrt(s / n);
 }
 
+//Affichage des statistiques
 void dataset_stats(const Dataset *dataset) {
     for (int j = 0; j < dataset->nb_colonnes; j++) {
         double *col = malloc(dataset->nb_lignes * sizeof(double));

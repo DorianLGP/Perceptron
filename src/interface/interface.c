@@ -9,6 +9,8 @@
 #include "../stats/stats.h"
 #include "../viz/plot.h"
 
+
+/*On crée des variables statiques afin de faire continuer à tourner le code */
 static Dataset *dataset_actuel = NULL;
 static Dataset_Split *dataset_split_actuel = NULL;
 
@@ -18,12 +20,12 @@ static int log_count = 0;
 static int nb_epochs = 0;
 
 
-void clean_tab() {
+void clean_tab() { //Lorsque le buffer n'est pas coorect
     int c;
     while((c = getchar()) != '\n' && c != EOF);
 }
 
-void pause_console() {
+void pause_console() { // Entre chaque fonction
     printf("\nAppuyez sur Entrée pour continuer...");
     clean_tab(); 
     getchar();   
@@ -62,7 +64,7 @@ void load_new_dataset() {
     liberer_memoire_dataset();
 
     char filename[256];
-    char chemin[512]; // Augmenté pour éviter les warnings de buffer overflow
+    char chemin[512]; 
     char nom[100];
     float ratio; 
 
@@ -70,11 +72,11 @@ void load_new_dataset() {
     scanf("%127s", filename); 
     clean_tab();
 
-    sprintf(chemin,"data/%s", filename);
+    sprintf(chemin,"data/%s", filename); //Ajoute data/nom du fichier au code
 
     printf("\nNom du Dataset : ");
     fgets(nom, 100, stdin);
-    nom[strcspn(nom, "\n")] = '\0'; 
+    nom[strcspn(nom, "\n")] = '\0'; //Enleve le \n
 
     printf("\nImportation de %s...\n", chemin);
 
@@ -83,7 +85,7 @@ void load_new_dataset() {
         printf("Erreur d'allocation mémoire.\n");
         return;
     }
-    *dataset_actuel = load_csv(chemin, nom);
+    *dataset_actuel = load_csv(chemin, nom); 
 
     if(dataset_actuel->nb_lignes == 0) {
         printf("Fichier non trouvé ou vide. Vérifiez le nom.\n");
@@ -105,7 +107,7 @@ void load_new_dataset() {
         if(ratio <= 0.0 || ratio >= 1.0) {
             printf("Erreur : Le ratio doit être strictement entre 0 et 1.\n");
         }
-    } while(ratio <= 0.0 || ratio >= 1.0);
+    } while(ratio <= 0.0 || ratio >= 1.0); //Si le ratio n'est pas compris entre 0 et 1 ressaisir une nouvelle valeur
 
     dataset_split_actuel = malloc(sizeof(Dataset_Split));
     *dataset_split_actuel = split_dataset(dataset_actuel, ratio);
@@ -118,21 +120,20 @@ void afficher_datasets(const Dataset *d, const char *titre) {
         return;
     }
 
-    // CORRECTION : Affichage du titre pour utiliser le paramètre
+    // Affichage du titre pour utiliser le paramètre
     if(titre) {
-        printf("\n--- %s ---\n", titre);
+        printf("\n %s \n", titre);
     }
 
     if(d->feature_names) {
-        printf("\nLes classes sont : ");
-        // CORRECTION IMPORTANTE : i++ au lieu de d++
+        printf("\nLes colonnes sont : ");
         for(int i = 0; i < d->nb_colonnes; i++) {
             printf("%s ", d->feature_names[i]);
         }
     }
 
     for(int i = 0; i < d->nb_lignes; i++) {
-        printf("\nEchantillon %d : ",i);
+        printf("\nEchantillon %d : ",i + 1);
         for(int j = 0; j < d->nb_colonnes; j++) {
             printf("%.2f ",d->x[i][j]);
         }
@@ -144,13 +145,13 @@ void afficher_datasets(const Dataset *d, const char *titre) {
 void liste_datasets() {
     printf("\n\t\tFichiers disponibles\n");
     DIR *d;
-    struct dirent *dir;
+    struct dirent *dir; // Permet de se déplacer entre les dossiers
     d = opendir("data");
 
     if (d) {
         int fichier = 0;
         while ((dir = readdir(d)) != NULL) {
-            if (strstr(dir->d_name, ".csv")) {
+            if (strstr(dir->d_name, ".csv")) { // Recherche les .csv dans le dossier data/
                 printf(" -> %s\n", dir->d_name);
                 fichier++;
             }
@@ -173,7 +174,6 @@ void liste_datasets() {
 
     if(dataset_split_actuel) {
         printf("Repartition : Entrainement : %d échantillons / Test : %d échantillons\n", dataset_split_actuel->entrainement.nb_lignes, dataset_split_actuel->test.nb_lignes);
-        // Note: Tu passais deux fois "entrainement" dans ton code original, j'ai corrigé pour afficher "test" le deuxième coup
         afficher_datasets(&dataset_split_actuel->entrainement,"Jeu entrainement");
         afficher_datasets(&dataset_split_actuel->test,"Jeu test");
     }
@@ -181,9 +181,9 @@ void liste_datasets() {
 
 
 void lancement_interface() {
-    int choix; 
+    int choix; // Laisser le choix à l'utilisateur
     do {
-        system("clear");
+        system("clear"); // Avoir un terminal propre
 
         printf("\n\t\t=== PERCEPTRON ===\n");
         printf("1. Version du programme\n");
@@ -203,7 +203,7 @@ void lancement_interface() {
 
         printf("\nVotre choix : ");
 
-        if(scanf("%d", &choix) != 1) {
+        if(scanf("%d", &choix) != 1) { // Si autre chose qu'un nombre est mis dans le buffer
             clean_tab();
             continue;
         }
@@ -247,7 +247,7 @@ void lancement_interface() {
                     printf("Dataset non chargé\n");
                 } else {
                     if(modele_actuel) {
-                        perceptron_free(modele_actuel);
+                        perceptron_free(modele_actuel); // On libere l'ancien modele
                         modele_actuel = NULL;
                     }
 
@@ -324,13 +324,11 @@ void lancement_interface() {
                             perceptron_free(modele_actuel);
                         }
                         
-                        // --- AJOUT : Reset des logs ---
                         if(log_actuel) {
                             free(log_actuel);
                             log_actuel = NULL;
                         }
                         log_count = 0;
-                        // -----------------------------
 
                         modele_actuel = p;
                         printf("Modèle chargé avec succès !\n");
@@ -339,9 +337,8 @@ void lancement_interface() {
                         printf("-> Learning Rate : %lf\n", p->lr);
 
                         if(dataset_actuel && (dataset_actuel->nb_colonnes != p->nb_colonnes)) {
-                            printf("Ce modèle n'est pas compatible avec le dataset actuel (%d vs %d colonnes).\n", p->nb_colonnes, dataset_actuel->nb_colonnes);
+                            printf("Ce modèle n'est pas compatible avec le dataset actuel (%d vs %d colonnes)\n", p->nb_colonnes, dataset_actuel->nb_colonnes);
                         }
-
                     } else {
                         printf("Echec du chargement. Vérifiez que le fichier existe.\n");
                     }
@@ -389,11 +386,11 @@ void lancement_interface() {
 
             case 12 :
                 if(!dataset_actuel) {
-                    printf("\nAucun dataset actuellement chargé\n"); // CORRECTION: printf
+                    printf("\nAucun dataset actuellement chargé\n"); 
                 } else if (!modele_actuel) {
                     printf("\nAucun perceptron en mémoire\n");
                 } else {
-                    plot_interactive_boundary(dataset_actuel, modele_actuel);
+                    plot_interactive_boundary(dataset_actuel, modele_actuel); // Affiche la droite de décision 
                 }
                 break;
             
