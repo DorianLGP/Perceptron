@@ -16,7 +16,7 @@ SRCS = $(shell find $(SRC_DIR) -name '*.c')
 OBJS = $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 
 # Nom de l'exécutable
-TARGET = $(BIN_DIR)/perceptron_app
+TARGET = perceptron
 
 # --- Règles ---
 

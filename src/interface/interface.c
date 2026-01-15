@@ -177,10 +177,20 @@ void lancement_interface() {
     int choix;
     do {
         system("clear");
-        printf("\n\t\t=== PERCEPTRON ===\n");
-        printf("1. Version\n2. Aide\n3. Charger CSV\n4. Info Dataset\n");
-        printf("5. Stats\n6. Visualiser\n7. Init Perceptron\n8. Entraîner\n");
-        printf("9. Sauvegarder/Charger\n10. Test\n11. Historique\n12. Frontière\n13. Quitter\n");
+        printf("\n\t\tPERCEPTRON\n");
+        printf("1. Version du programme\n");
+        printf("2. Aide\n");
+        printf("3. Charger un fichier CSV\n");
+        printf("4. Liste des datasets & Info Mémoire\n");
+        printf("5. Informations sur les colonnes (Stats)\n");
+        printf("6. Visualiser 2 colonnes\n");
+        printf("7. Initialisation du perceptron\n");
+        printf("8. Entraînement\n");
+        printf("9. Charger/Sauvegarder modèle\n");
+        printf("10. Prédiction (Test)\n");
+        printf("11. Historique performances\n");
+        printf("12. Affichage Frontière de décision\n");
+        printf("13. Quitter\n"); 
         printf("\nVotre choix : ");
 
         if (scanf("%d", &choix) != 1) {
