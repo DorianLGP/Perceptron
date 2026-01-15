@@ -1,26 +1,60 @@
-# Nom de l'exécutable
-TARGET = perceptron
+# ==========================================
+#   Makefile - Projet Perceptron C
+# ==========================================
 
-# Compilateur
+# --- 1. Variables de Compilation ---
 CC = gcc
+CFLAGS = -Wall -Wextra -g -Isrc -Isrc/interface -Isrc/data -Isrc/perceptron -Isrc/stats -Isrc/viz
+LDFLAGS = -lm
 
-# Options de compilation (-I permet de trouver les headers .h)
-CFLAGS = -Wall -Wextra -I.
+# --- 2. Architecture des Dossiers ---
+SRC_DIR = src
+BUILD_DIR = build
 
-# Localisation des fichiers sources
-SRC_DIR = src/data
-SOURCES = main.c $(SRC_DIR)/csv.c $(SRC_DIR)/dataset.c
+# >>> MODIFICATION ICI : Nom de l'exécutable <<<
+BIN_NAME = perceptron
 
-# Transformation des .c en .o (fichiers objets)
-OBJS = $(SOURCES:.c=.o)
+# Liste des sous-modules (dossiers dans src/)
+MODULES = interface data perceptron stats viz
 
-# Règle principale
-$(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $(TARGET) $(OBJS)
+# --- 3. Découverte Automatique des Sources ---
+SRC_DIRS = $(SRC_DIR) $(addprefix $(SRC_DIR)/, $(MODULES))
+SRCS = $(foreach dir, $(SRC_DIRS), $(wildcard $(dir)/*.c))
+OBJS = $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRCS))
 
-# Règle pour nettoyer les fichiers compilés
+# --- 4. Règles Principales ---
+
+all: directories $(BIN_NAME)
+
+# Édition des liens
+$(BIN_NAME): $(OBJS)
+	@echo "🔄 Édition des liens..."
+	$(CC) $(OBJS) -o $@ $(LDFLAGS)
+	@echo "✅ Compilation terminée ! Lance-le avec : ./$(BIN_NAME)"
+
+# Compilation des objets
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+	@mkdir -p $(dir $@)
+	@echo "🔨 Compilation de $<..."
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# --- 5. Utilitaires ---
+
+directories:
+	@mkdir -p $(BUILD_DIR)
+	@mkdir -p models/perceptrons
+
 clean:
-	rm -f $(OBJS) $(TARGET)
+	@echo "🧹 Nettoyage..."
+	rm -rf $(BUILD_DIR) $(BIN_NAME)
 
-# Règle pour tout recompiler
-re: clean $(TARGET)
+re: clean all
+
+run: all
+	@echo "🚀 Lancement..."
+	./$(BIN_NAME)
+
+memcheck: all
+	valgrind --leak-check=full --show-leak-kinds=all ./$(BIN_NAME)
+
+.PHONY: all clean re run directories memcheck

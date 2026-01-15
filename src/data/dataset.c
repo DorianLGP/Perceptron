@@ -94,36 +94,33 @@ void free_dataset(Dataset *dataset) {
 }
 
 void print_dataset(const Dataset *dataset) {
-    printf("Dataset : %s\n", dataset->name);
-    printf("%d lignes, %d colonnes, %d classes\n", dataset->nb_lignes, dataset->nb_colonnes, dataset->nb_classes);
+    for (int i = 0; i < dataset->nb_lignes; i++) {
+        printf("Echantillon %d : ",i);
+        for (int j = 0; j < dataset->nb_colonnes; j++)
+            printf("%.2f ", dataset->x[i][j]);
+        printf("-> %d\n", dataset->y[i]);
+    }
+    printf("\n");
+}
 
-    // Affiche les noms des colonnes si disponibles
-    if(dataset->feature_names) {
-        printf("Colonnes: ");
-        for(int j=0; j<dataset->nb_colonnes; j++) {
-            printf("[%s] ", dataset->feature_names[j]);
-        }
-        printf("\n");
+
+void save_dataset_csv(const Dataset *d, const char *filepath) {
+    FILE *f = fopen(filepath, "w");
+    if (!f) { 
+        perror("Erreur sauvegarde CSV"); 
+        return; 
     }
 
-    void save_dataset_csv(const Dataset *d, const char *filepath) {
-        FILE *f = fopen(filepath, "w");
-        if (!f) { 
-            perror("Erreur sauvegarde CSV"); 
-            return; 
-        }
+    if (d->feature_names) { // On vérifie s'il y'a une entête
+        for (int j = 0; j < d->nb_colonnes; j++) fprintf(f, "%s,", d->feature_names[j]);
+        fprintf(f, "label\n");
+    }
 
-        if (d->feature_names) { // On vérifie s'il y'a une entête
-            for (int j = 0; j < d->nb_colonnes; j++) fprintf(f, "%s,", d->feature_names[j]);
-            fprintf(f, "label\n");
-        }
-
-        // Insertion des données  
-        for (int i = 0; i < d->nb_lignes; i++) {
-            for (int j = 0; j < d->nb_colonnes; j++) fprintf(f, "%.4f,", d->x[i][j]);
-            fprintf(f, "%d\n", d->y[i]);
-        }
+    // Insertion des données  
+    for (int i = 0; i < d->nb_lignes; i++) {
+        for (int j = 0; j < d->nb_colonnes; j++) fprintf(f, "%.4f,", d->x[i][j]);
+        fprintf(f, "%d\n", d->y[i]);
+    }
     fclose(f);
     printf("-> Fichier sauvegarde : %s\n", filepath);
-    }
 }

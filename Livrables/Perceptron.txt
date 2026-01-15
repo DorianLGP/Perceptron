@@ -162,6 +162,26 @@ Il permet donc d'afficher les statistiques des colonnes.
     → void dataset_stats(const Dataset *dataset);
         Parcourt chaque colonne du dataset pour extraire et afficher une synthèse des indicateurs statistiques (moyenne, médiane, écart-type) de chaque caractéristique.
 
+Module Visualisation(plot.c/plot.h)
+Il permet de créer et d'afficher le graphique 
+
+    → static void export_points(const Dataset *dataset, int f1, int f2)
+        Extrait les coordonnées des données pour deux caractéristiques choisies et les écrit dans un fichier texte afin qu'elles puissent être tracées sous forme de nuage de points.
+
+    → static void export_decision_grid(const Dataset *dataset, const Perceptron *p, int f1, int f2)
+        Quadrille l'espace du graphique et demande au perceptron de prédire une classe pour chaque point de cette grille, créant ainsi une carte des zones de décision.
+
+    → static void generate_gnuplot_script(const Dataset *dataset, int f1, int f2)
+        Rédige automatiquement un fichier de commandes pour l'outil Gnuplot, définissant l'apparence du graphique (titres, couleurs, axes).
+
+    → void plot_dataset_2d(const Dataset *dataset, int f1, int f2)
+        Orchestre l'exportation des données et l'exécution de Gnuplot pour générer une image simple montrant la répartition des points du dataset.
+
+    → void plot_decision_boundary(const Dataset *dataset, const Perceptron *p, int f1, int f2)
+        Superpose les points de données et la grille de décision du perceptron pour produire une image finale montrant comment le modèle sépare les classes.
+
+    → void plot_interactive_boundary(const Dataset *dataset, const Perceptron *p)
+        Propose un menu textuel à l'utilisateur pour choisir manuellement quelles caractéristiques il souhaite croiser et visualiser à l'écran.
 
 4. Logique de l'interface
 
