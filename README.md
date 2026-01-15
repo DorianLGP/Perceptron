@@ -9,6 +9,7 @@ Il propose une interface pour importer des ensembles de données au format CSV, 
 ## Installation
 
 1. Cloner le projet
+
 Téléchargez le code sur votre ordinateur :
 
 git clone [https://gitlab.esiea.fr/goma/perceptron]
@@ -67,17 +68,28 @@ Pour exécuter ce projet, vous aurez besoin de :
 → Structure du projet
 
 ├── Makefile Script d'automatisation
+
 ├── bin/ Exécutable final
+
 ├── build/ Fichiers objets (. o)
+
 ├── data/ Fichiers CSV
+
 ├── models/ Sauvegardes des modèles (. bin)
+
 └── src/ Code source
-    ├── main. c Point d'entrée
+
+    ├── main.c Point d'entrée
+
     ├── data/ Gestion des ensembles de données et CSV
+
     ├── interface/ Menu utilisateur
-    ├── perceptron/ Algorithme d'intelligence artificielle
+
+    ├── perceptron/ Création et entraînement du ML
+
     ├── stats/ Calculs statistiques
-    └── viz/ Génération graphique
+
+    └── viz/ Génération du graphique
 
 Projet élaboré dans le cadre du module "Challenges Techniques 1" à l'ESIEA par :
 → GOMA Dorian
