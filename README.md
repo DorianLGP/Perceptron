@@ -64,6 +64,7 @@ Pour exécuter ce projet, vous aurez besoin de :
 - GCC en tant que compilateur
 - Make pour construire le projet
 - GNUPlot pour la visualisation
+- Système d'exploitation Linux pour certaines commandes
 
 → Structure du projet
 
