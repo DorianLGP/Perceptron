@@ -1,53 +1,41 @@
-# ==========================================
-#   Makefile - Projet Perceptron C
-# ==========================================
-
-# --- 1. Variables de Compilation ---
+# --- Variables de compilation ---
 CC = gcc
-CFLAGS = -Wall -Wextra -g -Isrc -Isrc/interface -Isrc/data -Isrc/perceptron -Isrc/stats -Isrc/viz
+CFLAGS = -Wall -Wextra -g -I.
 LDFLAGS = -lm
 
-# --- 2. Architecture des Dossiers ---
+# --- Dossiers ---
 SRC_DIR = src
 BUILD_DIR = build
+BIN_DIR = bin
 
-BIN_NAME = perceptron
+# --- Fichiers ---
+# Trouve tous les .c dans src/
+SRCS = $(shell find $(SRC_DIR) -name '*.c')
 
-# Liste des sous-modules (dossiers dans src/)
-MODULES = interface data perceptron stats viz
+# Génère les chemins des .o dans build/
+OBJS = $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 
+# Nom de l'exécutable
+TARGET = $(BIN_DIR)/perceptron_app
 
-SRC_DIRS = $(SRC_DIR) $(addprefix $(SRC_DIR)/, $(MODULES))
-SRCS = $(foreach dir, $(SRC_DIRS), $(wildcard $(dir)/*.c))
-OBJS = $(patsubst $(SRC_DIR)/%.c, $(BUILD_DIR)/%.o, $(SRCS))
+# --- Règles ---
 
+all: $(TARGET)
 
-all: directories $(BIN_NAME)
-
-
-$(BIN_NAME): $(OBJS)
+# Édition de liens
+$(TARGET): $(OBJS)
+	@mkdir -p $(BIN_DIR)
 	$(CC) $(OBJS) -o $@ $(LDFLAGS)
-	@echo "Compilation terminée ! Lance-le avec : ./$(BIN_NAME)"
 
-
+# Compilation
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-
-directories:
-	@mkdir -p $(BUILD_DIR)
-	@mkdir -p models/perceptron
-
+# Nettoyage
 clean:
-	rm -rf $(BUILD_DIR) $(BIN_NAME)
+	rm -rf $(BUILD_DIR) $(BIN_DIR)
 
 re: clean all
 
-run: all
-	./$(BIN_NAME)
-
-memcheck: all
-	valgrind --leak-check=full --show-leak-kinds=all ./$(BIN_NAME)
-
-.PHONY: all clean re run directories memcheck
+.PHONY: all clean re

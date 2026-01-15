@@ -1,0 +1,80 @@
+
+src/data/dataset.c:28:  Consider using strtok_r(...) instead of strtok(...) for improved thread safety.  [runtime/threadsafe_fn] [2]
+src/data/dataset.c:31:  Consider using strtok_r(...) instead of strtok(...) for improved thread safety.  [runtime/threadsafe_fn] [2]
+src/data/dataset.c:53:  Consider using strtok_r(...) instead of strtok(...) for improved thread safety.  [runtime/threadsafe_fn] [2]
+src/data/dataset.c:58:  Consider using strtok_r(...) instead of strtok(...) for improved thread safety.  [runtime/threadsafe_fn] [2]
+src/data/dataset.c:61:  If you can, use sizeof(dataset.feature_names[j]) instead of 8 as the 2nd arg to snprintf.  [runtime/printf] [3]
+src/data/dataset.c:75:  Consider using strtok_r(...) instead of strtok(...) for improved thread safety.  [runtime/threadsafe_fn] [2]
+src/data/dataset.c:80:  Consider using strtok_r(...) instead of strtok(...) for improved thread safety.  [runtime/threadsafe_fn] [2]
+src/data/dataset.c:94:  If you can, use sizeof(labels_connus[nb_labels_trouves]) instead of 50 as the 2nd arg to snprintf.  [runtime/printf] [3]
+src/data/dataset.c:110:  Consider using rand_r(...) instead of rand(...) for improved thread safety.  [runtime/threadsafe_fn] [2]
+src/data/dataset.c:224:  Could not find a newline character at the end of the file.  [whitespace/ending_newline] [5]
+src/data/dataset.h:30:  #endif line should be "#endif  // SRC_DATA_DATASET_H_"  [build/header_guard] [5]
+src/data/dataset.h:30:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/data/dataset.h:30:  Could not find a newline character at the end of the file.  [whitespace/ending_newline] [5]
+src/interface/interface.c:228:  Lines should be <= 120 characters long  [whitespace/line_length] [2]
+src/interface/interface.c:260:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/interface/interface.c:275:  Lines should be <= 120 characters long  [whitespace/line_length] [2]
+src/interface/interface.c:286:  Lines should be <= 120 characters long  [whitespace/line_length] [2]
+src/interface/interface.c:300:  Could not find a newline character at the end of the file.  [whitespace/ending_newline] [5]
+src/interface/interface.h:1:  #ifndef header guard has wrong style, please use: SRC_INTERFACE_INTERFACE_H_  [build/header_guard] [5]
+src/interface/interface.h:6:  #endif line should be "#endif  // SRC_INTERFACE_INTERFACE_H_"  [build/header_guard] [5]
+src/interface/interface.h:6:  Could not find a newline character at the end of the file.  [whitespace/ending_newline] [5]
+src/main.c:5:  Missing space before {  [whitespace/braces] [5]
+src/main.c:8:  Could not find a newline character at the end of the file.  [whitespace/ending_newline] [5]
+src/perceptron/perceptron.c:4:  Include the directory when naming header files  [build/include_subdir] [4]
+src/perceptron/perceptron.c:52:  At least two spaces is best between code and comments  [whitespace/comments] [2]
+src/perceptron/perceptron.c:232:  Could not find a newline character at the end of the file.  [whitespace/ending_newline] [5]
+src/perceptron/perceptron.h:1:  #ifndef header guard has wrong style, please use: SRC_PERCEPTRON_PERCEPTRON_H_  [build/header_guard] [5]
+src/perceptron/perceptron.h:28:  #endif line should be "#endif  // SRC_PERCEPTRON_PERCEPTRON_H_"  [build/header_guard] [5]
+src/perceptron/perceptron.h:8:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/perceptron/training.c:3:  Include the directory when naming header files  [build/include_subdir] [4]
+src/perceptron/training.c:20:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/perceptron/training.c:20:  Redundant blank line at the start of a code block should be deleted.  [whitespace/blank_line] [2]
+src/perceptron/training.c:37:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/perceptron/training.c:40:  If/else bodies with multiple statements require braces  [readability/braces] [4]
+src/perceptron/training.c:48:  Weird number of spaces at line-start.  Are you using a 2-space indent?  [whitespace/indent] [3]
+src/perceptron/training.c:48:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/perceptron/training.c:48:  Could not find a newline character at the end of the file.  [whitespace/ending_newline] [5]
+src/perceptron/training.h:1:  #ifndef header guard has wrong style, please use: SRC_PERCEPTRON_TRAINING_H_  [build/header_guard] [5]
+src/perceptron/training.h:19:  #endif line should be "#endif  // SRC_PERCEPTRON_TRAINING_H_"  [build/header_guard] [5]
+src/perceptron/training.h:4:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/perceptron/training.h:5:  Include the directory when naming header files  [build/include_subdir] [4]
+src/perceptron/training.h:14:  Lines should be <= 120 characters long  [whitespace/line_length] [2]
+src/perceptron/training.h:19:  Could not find a newline character at the end of the file.  [whitespace/ending_newline] [5]
+src/stats/stats.c:4:  Include the directory when naming header files  [build/include_subdir] [4]
+src/stats/stats.c:6:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/stats/stats.c:13:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/stats/stats.c:16:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/stats/stats.c:23:  Should have a space between // and comment  [whitespace/comments] [4]
+src/stats/stats.c:34:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/stats/stats.c:40:  Should have a space between // and comment  [whitespace/comments] [4]
+src/stats/stats.c:45:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/stats/stats.c:49:  Should have a space between // and comment  [whitespace/comments] [4]
+src/stats/stats.c:58:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/stats/stats.c:59:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/stats/stats.c:60:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/stats/stats.c:61:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/stats/stats.c:63:  Line ends in whitespace.  Consider deleting these extra spaces.  [whitespace/end_of_line] [4]
+src/stats/stats.c:66:  Could not find a newline character at the end of the file.  [whitespace/ending_newline] [5]
+src/stats/stats.h:1:  #ifndef header guard has wrong style, please use: SRC_STATS_STATS_H_  [build/header_guard] [5]
+src/stats/stats.h:13:  #endif line should be "#endif  // SRC_STATS_STATS_H_"  [build/header_guard] [5]
+src/stats/stats.h:13:  Could not find a newline character at the end of the file.  [whitespace/ending_newline] [5]
+src/viz/plot.c:243:  Could not find a newline character at the end of the file.  [whitespace/ending_newline] [5]
+src/viz/plot.h:1:  #ifndef header guard has wrong style, please use: SRC_VIZ_PLOT_H_  [build/header_guard] [5]
+src/viz/plot.h:16:  #endif line should be "#endif  // SRC_VIZ_PLOT_H_"  [build/header_guard] [5]
+src/viz/plot.h:16:  Could not find a newline character at the end of the file.  [whitespace/ending_newline] [5]
+Done processing src/data/dataset.c
+Done processing src/data/dataset.h
+Done processing src/interface/interface.c
+Done processing src/interface/interface.h
+Done processing src/main.c
+Done processing src/perceptron/perceptron.c
+Done processing src/perceptron/perceptron.h
+Done processing src/perceptron/training.c
+Done processing src/perceptron/training.h
+Done processing src/stats/stats.c
+Done processing src/stats/stats.h
+Done processing src/viz/plot.c
+Done processing src/viz/plot.h
+Total errors found: 65

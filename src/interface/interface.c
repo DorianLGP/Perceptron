@@ -3,37 +3,34 @@
 #include <string.h>
 #include <dirent.h>
 
-#include "../data/dataset.h"
-#include "../perceptron/perceptron.h"
-#include "../perceptron/training.h"
-#include "../stats/stats.h"
-#include "../viz/plot.h"
+#include "src/interface/interface.h"
+#include "src/data/dataset.h"
+#include "src/perceptron/perceptron.h"
+#include "src/perceptron/training.h"
+#include "src/stats/stats.h"
+#include "src/viz/plot.h"
 
-
-/*On crée des variables statiques afin de faire continuer à tourner le code */
 static Dataset *dataset_actuel = NULL;
 static Dataset_Split *dataset_split_actuel = NULL;
-
 static Perceptron *modele_actuel = NULL;
 static TrainingLog *log_actuel = NULL;
-static int log_count = 0; 
+static int log_count = 0;
 static int nb_epochs = 0;
 
-
-void clean_tab() { //Lorsque le buffer n'est pas coorect
+void clean_tab() {
     int c;
-    while((c = getchar()) != '\n' && c != EOF);
+    while ((c = getchar()) != '\n' && c != EOF) {}
 }
 
-void pause_console() { // Entre chaque fonction
+void pause_console() {
     printf("\nAppuyez sur Entrée pour continuer...");
-    clean_tab(); 
-    getchar();   
+    clean_tab();
+    getchar();
 }
 
 void liberer_memoire_dataset() {
     if (dataset_actuel) {
-        free_dataset(dataset_actuel); 
+        free_dataset(dataset_actuel);
         free(dataset_actuel);
         dataset_actuel = NULL;
     }
@@ -44,13 +41,13 @@ void liberer_memoire_dataset() {
 }
 
 void afficher_version() {
-    printf("\n\tVERSION DU PROJET\n"); 
+    printf("\n\tVERSION DU PROJET\n");
     printf("Projet Perceptron version 1.0\n");
     printf("ESIEA 3A - Challenges techniques 1\n");
     printf("Effectué par Goma Dorian et SOUMELONG EBEMBO Frank\n");
 }
 
-void afficher_aide(){
+void afficher_aide() {
     printf("\n\tMANUEL D'UTILISATION\n");
     printf("1. Chargez un fichier CSV (Option 3)\n");
     printf("2. Visualisez les données (Options 5 et 6)\n");
@@ -59,24 +56,24 @@ void afficher_aide(){
     printf("5. Testez et Analysez (Option 10, 11, 12)\n");
 }
 
-
 void load_new_dataset() {
     liberer_memoire_dataset();
 
     char filename[256];
-    char chemin[512]; 
+    char chemin[512];
     char nom[100];
-    float ratio; 
+    float ratio;
 
     printf("\nSaisir le nom du fichier (ex: iris.csv) : ");
-    scanf("%127s", filename); 
+    if (scanf("%127s", filename) != 1) return;
     clean_tab();
 
-    sprintf(chemin,"data/%s", filename); //Ajoute data/nom du fichier au code
+    snprintf(chemin, sizeof(chemin), "data/%s", filename);
 
     printf("\nNom du Dataset : ");
-    fgets(nom, 100, stdin);
-    nom[strcspn(nom, "\n")] = '\0'; //Enleve le \n
+    if (fgets(nom, sizeof(nom), stdin)) {
+        nom[strcspn(nom, "\n")] = '\0';
+    }
 
     printf("\nImportation de %s...\n", chemin);
 
@@ -85,9 +82,9 @@ void load_new_dataset() {
         printf("Erreur d'allocation mémoire.\n");
         return;
     }
-    *dataset_actuel = load_csv(chemin, nom); 
+    *dataset_actuel = load_csv(chemin, nom);
 
-    if(dataset_actuel->nb_lignes == 0) {
+    if (dataset_actuel->nb_lignes == 0) {
         printf("Fichier non trouvé ou vide. Vérifiez le nom.\n");
         free(dataset_actuel);
         dataset_actuel = NULL;
@@ -97,45 +94,40 @@ void load_new_dataset() {
     do {
         printf("Saisir le ratio d'entraînement : ");
 
-        if(scanf("%f", &ratio) != 1) {
+        if (scanf("%f", &ratio) != 1) {
             printf("Ce n'est pas un nombre valide.\n");
             clean_tab();
             ratio = -1;
             continue;
         }
 
-        if(ratio <= 0.0 || ratio >= 1.0) {
+        if (ratio <= 0.0 || ratio >= 1.0) {
             printf("Erreur : Le ratio doit être strictement entre 0 et 1.\n");
         }
-    } while(ratio <= 0.0 || ratio >= 1.0); //Si le ratio n'est pas compris entre 0 et 1 ressaisir une nouvelle valeur
+    } while (ratio <= 0.0 || ratio >= 1.0);
 
     dataset_split_actuel = malloc(sizeof(Dataset_Split));
     *dataset_split_actuel = split_dataset(dataset_actuel, ratio);
-    
+
     printf("\nDataset chargé.\n");
 }
 
 void afficher_datasets(const Dataset *d, const char *titre) {
-    if(!d) {
-        return;
-    }
+    if (!d) return;
 
-    // Affichage du titre pour utiliser le paramètre
-    if(titre) {
-        printf("\n %s \n", titre);
-    }
+    if (titre) printf("\n %s \n", titre);
 
-    if(d->feature_names) {
+    if (d->feature_names) {
         printf("\nLes colonnes sont : ");
-        for(int i = 0; i < d->nb_colonnes; i++) {
+        for (int i = 0; i < d->nb_colonnes; i++) {
             printf("%s ", d->feature_names[i]);
         }
     }
 
-    for(int i = 0; i < d->nb_lignes; i++) {
-        printf("\nEchantillon %d : ",i + 1);
-        for(int j = 0; j < d->nb_colonnes; j++) {
-            printf("%.2f ",d->x[i][j]);
+    for (int i = 0; i < d->nb_lignes; i++) {
+        printf("\nEchantillon %d : ", i + 1);
+        for (int j = 0; j < d->nb_colonnes; j++) {
+            printf("%.2f ", d->x[i][j]);
         }
         printf("-> %d", d->y[i]);
     }
@@ -145,13 +137,13 @@ void afficher_datasets(const Dataset *d, const char *titre) {
 void liste_datasets() {
     printf("\n\t\tFichiers disponibles\n");
     DIR *d;
-    struct dirent *dir; // Permet de se déplacer entre les dossiers
+    struct dirent *dir;
     d = opendir("data");
 
     if (d) {
         int fichier = 0;
         while ((dir = readdir(d)) != NULL) {
-            if (strstr(dir->d_name, ".csv")) { // Recherche les .csv dans le dossier data/
+            if (strstr(dir->d_name, ".csv")) {
                 printf(" -> %s\n", dir->d_name);
                 fichier++;
             }
@@ -172,239 +164,137 @@ void liste_datasets() {
         printf("Aucun dataset chargé.\n");
     }
 
-    if(dataset_split_actuel) {
-        printf("Repartition : Entrainement : %d échantillons / Test : %d échantillons\n", dataset_split_actuel->entrainement.nb_lignes, dataset_split_actuel->test.nb_lignes);
-        afficher_datasets(&dataset_split_actuel->entrainement,"Jeu entrainement");
-        afficher_datasets(&dataset_split_actuel->test,"Jeu test");
+    if (dataset_split_actuel) {
+        printf("Entrainement : %d / Test : %d\n",
+               dataset_split_actuel->entrainement.nb_lignes,
+               dataset_split_actuel->test.nb_lignes);
+        afficher_datasets(&dataset_split_actuel->entrainement, "Jeu entrainement");
+        afficher_datasets(&dataset_split_actuel->test, "Jeu test");
     }
 }
 
-
 void lancement_interface() {
-    int choix; // Laisser le choix à l'utilisateur
+    int choix;
     do {
-        system("clear"); // Avoir un terminal propre
-
+        system("clear");
         printf("\n\t\t=== PERCEPTRON ===\n");
-        printf("1. Version du programme\n");
-        printf("2. Aide\n");
-        printf("3. Charger un fichier CSV\n");
-        printf("4. Liste des datasets & Info Mémoire\n");
-        printf("5. Informations sur les colonnes (Stats)\n");
-        printf("6. Visualiser 2 colonnes\n");
-        printf("7. Initialisation du perceptron\n");
-        printf("8. Entraînement\n");
-        printf("9. Charger/Sauvegarder modèle\n");
-        printf("10. Prédiction (Test)\n");
-        printf("11. Historique performances\n");
-        printf("12. Affichage Frontière de décision\n");
-        printf("13. Quitter\n");
-
-
+        printf("1. Version\n2. Aide\n3. Charger CSV\n4. Info Dataset\n");
+        printf("5. Stats\n6. Visualiser\n7. Init Perceptron\n8. Entraîner\n");
+        printf("9. Sauvegarder/Charger\n10. Test\n11. Historique\n12. Frontière\n13. Quitter\n");
         printf("\nVotre choix : ");
 
-        if(scanf("%d", &choix) != 1) { // Si autre chose qu'un nombre est mis dans le buffer
+        if (scanf("%d", &choix) != 1) {
             clean_tab();
             continue;
         }
-        clean_tab(); 
+        clean_tab();
 
-        switch(choix) { 
-            case 1: 
-                afficher_version(); 
+        switch (choix) {
+            case 1:
+                afficher_version();
                 break;
-
-            case 2: 
-                afficher_aide(); 
+            case 2:
+                afficher_aide();
                 break;
-
-            case 3: 
-                load_new_dataset(); 
+            case 3:
+                load_new_dataset();
                 break;
-
-            case 4: 
-                liste_datasets(); 
+            case 4:
+                liste_datasets();
                 break;
-            
-            case 5: 
-                if(dataset_actuel) {
-                    dataset_stats(dataset_actuel); 
+            case 5:
+                if (dataset_actuel) {
+                    dataset_stats(dataset_actuel);
                 } else {
                     printf("Veuillez charger un dataset d'abord.\n");
                 }
                 break;
-
-            case 6: 
-                if(dataset_actuel) {
-                    plot_interactive_scatter(dataset_actuel); 
-                } else { 
+            case 6:
+                if (dataset_actuel) {
+                    plot_interactive_scatter(dataset_actuel);
+                } else {
                     printf("Veuillez charger un dataset d'abord.\n");
                 }
                 break;
-            
-            case 7 :
-                if(!dataset_actuel) {
+            case 7:
+                if (!dataset_actuel) {
                     printf("Dataset non chargé\n");
                 } else {
-                    if(modele_actuel) {
-                        perceptron_free(modele_actuel); // On libere l'ancien modele
+                    if (modele_actuel) {
+                        perceptron_free(modele_actuel);
                         modele_actuel = NULL;
                     }
-
                     double lr;
-                    printf("Le dataset contient %d classes et %d colonnes\n", dataset_actuel->nb_classes, dataset_actuel->nb_colonnes);
-
-                    printf("Saisir le Taux d'Apprentissage (Learning Rate) : ");
-                    scanf("%lf",&lr);
-
-                    printf("Saisir le nombre d'epochs : ");
+                    printf("Dataset: %d classes, %d colonnes\n", dataset_actuel->nb_classes, dataset_actuel->nb_colonnes);
+                    printf("Taux d'Apprentissage : ");
+                    scanf("%lf", &lr);
+                    printf("Nombre d'epochs : ");
                     scanf("%d", &nb_epochs);
-
                     modele_actuel = perceptron_create(dataset_actuel->nb_colonnes, dataset_actuel->nb_classes, lr);
-                    printf("Modele initalisé et prêt à être utilisé");
+                    printf("Modele initalisé.\n");
                 }
                 break;
-
-            case 8 : 
-                if(!modele_actuel) {
+            case 8:
+                if (!modele_actuel) {
                     printf("\nPerceptron non initialisé\n");
                 } else if (!dataset_split_actuel) {
-                    printf("\nLe datset n'est pas divisé\n");
+                    printf("\nLe dataset n'est pas divisé\n");
                 } else {
-                    printf("\nDemarrage de l'entrainement sur %d epochs\n",nb_epochs);
-
-                    if(log_actuel) {
-                        free(log_actuel);
-                    }
-                        log_actuel = train_perceptron(modele_actuel, &dataset_split_actuel->entrainement, &dataset_split_actuel->test, nb_epochs, &log_count);
-                        printf("\nPrécision sur Entrainement : %.2f%%\n", log_actuel[log_count-1].train_accuracy * 100);
-                        printf("Précision sur Test : %.2f%%\n", log_actuel[log_count-1].test_accuracy * 100);
+                    printf("\nDemarrage sur %d epochs\n", nb_epochs);
+                    if (log_actuel) free(log_actuel);
+                    log_actuel = train_perceptron(modele_actuel, &dataset_split_actuel->entrainement,
+                                                  &dataset_split_actuel->test, nb_epochs, &log_count);
+                    printf("\nPrécision Train : %.2f%%\n", log_actuel[log_count - 1].train_accuracy * 100);
+                    printf("Précision Test : %.2f%%\n", log_actuel[log_count - 1].test_accuracy * 100);
                 }
                 break;
-            
-            case 9 :
-                printf("\n\t\tGestion des modeles\n");
-                printf("1. Sauvegarder le modèle\n");
-                printf("2. Charger le modele\n");
-                int sous_choix;
-                do {
-                    printf("Choix : ");
-                    if(scanf("%d", &sous_choix) != 1) {
-                        printf("Ce n'est pas un nombre valide.\n");
-                        clean_tab();
-                        sous_choix = 99;
-                        continue;
-                    }
-
-                    if(sous_choix != 1 && sous_choix != 2) {
-                        printf("Choix invalide\n");
-                    }
-                } while(sous_choix != 1 && sous_choix != 2);
-
-                char nom_fichier[256];
-                char chemin[512];
-                if(sous_choix == 1) {
-                    if(!modele_actuel){
-                        printf("Aucun modèle en mémoire à sauvegarder\n");
-                    } else {
-                        printf("Nom du fichier de sauvegarde : ");
-                        scanf("%255s",nom_fichier);
-                        sprintf(chemin, "models/perceptron/%s.bin", nom_fichier);
-                        perceptron_save(modele_actuel,chemin);
-                        printf("Modèle sauvegardé dans %s",chemin);
-                    }
-                } else if(sous_choix == 2) {
-                    printf("Nom du fichier à charger : ");
-                    scanf("%255s", nom_fichier);
-                    sprintf(chemin, "models/perceptron/%s.bin", nom_fichier);
-
-                    Perceptron *p = perceptron_load(chemin);
-                    if(p) {
-                        if(modele_actuel) {
-                            perceptron_free(modele_actuel);
-                        }
-                        
-                        if(log_actuel) {
-                            free(log_actuel);
-                            log_actuel = NULL;
-                        }
-                        log_count = 0;
-
-                        modele_actuel = p;
-                        printf("Modèle chargé avec succès !\n");
-                        printf("-> %d colonnes (features)\n", p->nb_colonnes);
-                        printf("-> %d classes\n", p->nb_classes);
-                        printf("-> Learning Rate : %lf\n", p->lr);
-
-                        if(dataset_actuel && (dataset_actuel->nb_colonnes != p->nb_colonnes)) {
-                            printf("Ce modèle n'est pas compatible avec le dataset actuel (%d vs %d colonnes)\n", p->nb_colonnes, dataset_actuel->nb_colonnes);
-                        }
-                    } else {
-                        printf("Echec du chargement. Vérifiez que le fichier existe.\n");
-                    }
-                }
-                break;
-
-            case 10 :
-                if(!modele_actuel || !dataset_split_actuel) {
-                    printf("\nModèle ou données de test manquantes\n");
-                } else {
-                    printf("\n\t\tRésultst jeu de test\n");
+            case 9:
+                {
+                    printf("\n1. Sauvegarder\n2. Charger\nChoix: ");
+                    int sub;
+                    scanf("%d", &sub);
+                    char fName[256], path[512];
+                    printf("Nom fichier : ");
+                    scanf("%255s", fName);
+                    snprintf(path, sizeof(path), "models/perceptron/%s.bin", fName);
                     
+                    if (sub == 1 && modele_actuel) {
+                        perceptron_save(modele_actuel, path);
+                        printf("Sauvegardé.\n");
+                    } else if (sub == 2) {
+                        if (modele_actuel) perceptron_free(modele_actuel);
+                        modele_actuel = perceptron_load(path);
+                        if (modele_actuel) printf("Chargé.\n");
+                    }
+                }
+                break;
+            case 10:
+                if (modele_actuel && dataset_split_actuel) {
                     int correct = 0;
-                    int total = dataset_split_actuel->test.nb_lignes;
-
-                    printf("Echantillon | Attendu | Prédit | Résultat\n");
-
-                    for(int i = 0; i < total; i++) {
-                        int prediction = perceptron_predict(modele_actuel, dataset_split_actuel->test.x[i]);
-                        int attendu = dataset_split_actuel->test.y[i];
-
-                        if(prediction == attendu) {
+                    for (int i = 0; i < dataset_split_actuel->test.nb_lignes; i++) {
+                        if (perceptron_predict(modele_actuel, dataset_split_actuel->test.x[i]) == dataset_split_actuel->test.y[i]) {
                             correct++;
                         }
-
-                        printf("    %03d    |   %d   |   %d   | %s\n", i, attendu, prediction, (prediction == attendu) ? "Ok" : "Non");
                     }
-                    double acc = (double)correct / total * 100;
-                    printf("\nPrécision totale : %.2lf%% (%d/%d corrects)\n", acc, correct, total);
+                    printf("Précision : %.2f%%\n", (double)correct / dataset_split_actuel->test.nb_lignes * 100.0);
                 }
                 break;
-            
-            case 11 :
-                if(!log_actuel || log_count == 0) {
-                    printf("\nAucun historique. Lancez un entraînement (Option 8)\n");
-                } else {
-                    printf("\n\t\tHISTORIQUE ENTRAINEMENT(%d epochs)\n",log_count);
-                    printf(" Epoch | Train Acc | Test Acc\n");
-
-                    for(int i = 0; i < log_count; i++) {
-                        printf("  %d  |   %5.1f%%   | %5.1f%%  \n", log_actuel[i].epoch, log_actuel[i].train_accuracy * 100.0, log_actuel[i].test_accuracy * 100.0);
-                    }
+            case 11:
+                if (log_actuel) {
+                    for (int i = 0; i < log_count; i++)
+                        printf("Epoch %d: Train %.1f%% | Test %.1f%%\n",
+                               log_actuel[i].epoch, log_actuel[i].train_accuracy * 100, log_actuel[i].test_accuracy * 100);
                 }
                 break;
-
-            case 12 :
-                if(!dataset_actuel) {
-                    printf("\nAucun dataset actuellement chargé\n"); 
-                } else if (!modele_actuel) {
-                    printf("\nAucun perceptron en mémoire\n");
-                } else {
-                    plot_interactive_boundary(dataset_actuel, modele_actuel); // Affiche la droite de décision 
-                }
+            case 12:
+                if (dataset_actuel && modele_actuel) plot_interactive_boundary(dataset_actuel, modele_actuel);
                 break;
-            
-            case 13: 
-                printf("Fermeture du programe...Au revoir !\n"); 
+            case 13:
+                printf("Au revoir !\n");
                 break;
-
-            default: 
-                printf("Choix invalide. Veuillez réessayer\n");
+            default:
+                printf("Choix invalide.\n");
         }
-
-        if(choix != 13) {
-            pause_console();
-        }
-
-    } while(choix != 13);
+        if (choix != 13) pause_console();
+    } while (choix != 13);
 }

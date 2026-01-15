@@ -1,6 +1,6 @@
 #ifndef STATS_H
 #define STATS_H
-#include "dataset.h"
+#include "src/data/dataset.h"
 
 double moyenne(double *valeurs, int n);
 

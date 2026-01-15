@@ -1,5 +1,5 @@
-#ifndef DATASET_H
-#define DATASET_H
+#ifndef SRC_DATA_DATASET_H_
+#define SRC_DATA_DATASET_H_
 
 typedef struct {
     double **x;
@@ -27,4 +27,4 @@ void print_dataset(const Dataset *dataset);
 
 void save_dataset_csv(const Dataset *d, const char *filepath);
 
-#endif
+#endif 
