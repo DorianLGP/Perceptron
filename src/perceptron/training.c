@@ -33,3 +33,16 @@ TrainingLog *train_perceptron(Perceptron *p, const Dataset *train, const Dataset
     *log_size = epochs;
     return logs;
 }
+
+// Sauvegarde des resultats pour replay 
+void save_training_log(const TrainingLog *logs, int log_size, const char *filepath) {
+    FILE *f = fopen(filepath, "w");
+    if (!f) return;
+        fprintf(f, "Epoch,Train_Acc,Test_Acc\n");
+    for (int i = 0; i < log_size; i++) {
+        fprintf(f, "%d,%.4f,%.4f\n", logs[i].epoch, logs[i].train_accuracy, logs[i].test_accuracy);
+    }
+    fclose(f);
+    printf("Logs d'entrainement sauvegardes dans %s\n", filepath);
+}
+ 
