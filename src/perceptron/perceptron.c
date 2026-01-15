@@ -38,18 +38,14 @@ p->weights[c][j] = ((double)rand() / RAND_MAX) * 2*scale - scale;
 void perceptron_free(Perceptron *p) {
     if (!p) return;
 
-    for (int c = 0; c < nb_classes; c++) {
-    p->weights[c] = malloc(nb_colonnes * sizeof(double));
-    if (!p->weights[c]) {
-        for (int k = 0; k < c; k++) free(p->weights[k]);
-        free(p->weights);
-        free(p->biais);
-        free(p);
-        return NULL;
+    for (int c = 0; c < p->nb_classes; c++) {
+        free(p->weights[c]);
     }
-  }
-}
 
+    free(p->weights);
+    free(p->biais);
+    free(p);
+}
 /* Score pour une classe (Produit scalaire + biais) */
 static inline double perceptron_score(const Perceptron *p, const double *x, int class_id) {
     const double *w = p->weights[class_id];
