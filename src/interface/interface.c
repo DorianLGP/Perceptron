@@ -173,6 +173,61 @@ void liste_datasets() {
     }
 }
 
+void mode_entrainement_visuel() {
+    if (!dataset_actuel) {
+        printf("Erreur: Aucun dataset chargé (Option 3).\n");
+        return;
+    }
+
+    if (!modele_actuel) {
+        printf("Erreur: Perceptron non initialisé.\n");
+        printf("Veuillez d'abord initialiser le modèle (Option 7).\n");
+        return;
+    }
+    
+    int epochs;
+    int f1 = 0, f2 = 1;
+
+    printf("\n--- Mode Entraînement Visuel (GIF) ---\n");
+    printf("Paramètres actuels du modèle : Learning Rate = %f\n", modele_actuel->lr);
+    
+    // 2. Choix des axes (seulement si plus de 2 colonnes)
+    if (dataset_actuel->nb_colonnes > 2) {
+        // Nettoyage buffer avant scanf pour éviter les sauts
+        clean_tab(); 
+        
+        printf("Choix Axe X (0-%d) : ", dataset_actuel->nb_colonnes - 1);
+        if (scanf("%d", &f1) != 1) return;
+        
+        printf("Choix Axe Y (0-%d) : ", dataset_actuel->nb_colonnes - 1);
+        if (scanf("%d", &f2) != 1) return;
+    }
+
+    // 3. On demande juste la durée de l'animation
+    printf("Nombre d'images (Epochs) à générer : ");
+    if (scanf("%d", &epochs) != 1) return;
+
+    printf("Génération des frames en cours... (Cela peut prendre du temps)\n");
+
+    int dummy_log_size;
+    for (int e = 0; e < epochs; e++) {
+        printf("\rTraitement image %d/%d | ", e + 1, epochs);
+        fflush(stdout); // Force l'affichage immédiat
+
+        // 1. Entraînement sur 1 seule epoch avec le modèle existant
+        TrainingLog *log = train_perceptron(modele_actuel, dataset_actuel, dataset_actuel, 1, &dummy_log_size);
+        
+        // On libère le log immédiatement car on ne le stocke pas pour l'historique ici
+        free(log); 
+
+        // 2. Génération de l'image pour cette étape
+        plot_save_frame(dataset_actuel, modele_actuel, f1, f2, e);
+    }
+    
+    printf("\nAssemblage du GIF...\n");
+    generate_gif_from_frames();
+}
+
 void lancement_interface() {
     int choix;
     do {
@@ -190,7 +245,8 @@ void lancement_interface() {
         printf("10. Prédiction (Test)\n");
         printf("11. Historique performances\n");
         printf("12. Affichage Frontière de décision\n");
-        printf("13. Quitter\n"); 
+        printf("13. Entraînement visuel (GIF)\n");
+        printf("14. Quitter\n"); 
         printf("\nVotre choix : ");
 
         if (scanf("%d", &choix) != 1) {
@@ -279,16 +335,25 @@ void lancement_interface() {
                 }
                 break;
             case 10:
-                if (modele_actuel && dataset_split_actuel) {
+                if(!modele_actuel || !dataset_split_actuel) {
+                    printf("\nModèle ou données de test manquantes\n");
+                } else {
+                    printf("\n\t\tRésultst jeu de test\n");
                     int correct = 0;
-                    for (int i = 0; i < dataset_split_actuel->test.nb_lignes; i++) {
-                        if (perceptron_predict(modele_actuel, dataset_split_actuel->test.x[i]) == dataset_split_actuel->test.y[i]) {
+                    int total = dataset_split_actuel->test.nb_lignes;
+                    printf("Echantillon | Attendu | Prédit | Résultat\n");
+                    for(int i = 0; i < total; i++) {
+                        int prediction = perceptron_predict(modele_actuel, dataset_split_actuel->test.x[i]);
+                        int attendu = dataset_split_actuel->test.y[i];
+                        if(prediction == attendu) {
                             correct++;
                         }
+                        printf(" %03d | %d | %d | %s\n", i, attendu, prediction, (prediction == attendu) ? "Ok" : "Non");
                     }
-                    printf("Précision : %.2f%%\n", (double)correct / dataset_split_actuel->test.nb_lignes * 100.0);
+                double acc = (double)correct / total * 100;
+                printf("\nPrécision totale : %.2lf%% (%d/%d corrects)\n", acc, correct, total);
                 }
-                break;
+                break; 
             case 11:
                 if (log_actuel) {
                     for (int i = 0; i < log_count; i++)
@@ -300,6 +365,9 @@ void lancement_interface() {
                 if (dataset_actuel && modele_actuel) plot_interactive_boundary(dataset_actuel, modele_actuel);
                 break;
             case 13:
+                mode_entrainement_visuel();
+                break;
+            case 14:
                 printf("Au revoir !\n");
                 break;
             default:

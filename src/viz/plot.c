@@ -38,7 +38,7 @@ static void export_points_split(const Dataset *dataset, int f1, int f2) {
     }
 }
 
-// Calcul de la frontière (Grille de décision)
+// Calcul de la frontière 
 static void export_decision_grid(const Dataset *dataset, const Perceptron *p, int f1, int f2) {
     FILE *f = fopen("boundary_grid.dat", "w");
     if (!f) return;
@@ -62,7 +62,7 @@ static void export_decision_grid(const Dataset *dataset, const Perceptron *p, in
     min2 -= margin2;
     max2 += margin2;
 
-    // Calcul des moyennes pour les autres dimensions (pour ne pas fausser la prédiction)
+    // Calcul des moyennes pour les autres dimensions
     double *means = calloc(dataset->nb_colonnes, sizeof(double));
     if (!means) {
         fclose(f);
@@ -101,6 +101,7 @@ static void export_decision_grid(const Dataset *dataset, const Perceptron *p, in
     fclose(f);
 }
 
+// Génère le script Gnuplot pour une image
 static void generate_boundary_script(const Dataset *dataset, int f1, int f2) {
     FILE *f = fopen("plot.gp", "w");
     if (!f) return;
@@ -126,6 +127,43 @@ static void generate_boundary_script(const Dataset *dataset, int f1, int f2) {
 
     for (int c = 0; c < dataset->nb_classes && c < MAX_CLASSES_PLOT; c++) {
         fprintf(f, "     'points_c%d.dat' with points pt 7 ps 2.0 lc rgb %s title 'Classe %d'",
+                c, colors[c % 6], c);
+        if (c < dataset->nb_classes - 1 && c < MAX_CLASSES_PLOT - 1) fprintf(f, ", \\\n");
+    }
+    fprintf(f, "\n");
+    fclose(f);
+}
+
+// Génère le script pour une FRAME d'animation
+static void generate_frame_script(const Dataset *dataset, int f1, int f2, int frame_id) {
+    FILE *f = fopen("plot_frame.gp", "w");
+    if (!f) return;
+
+    char filename[64];
+    snprintf(filename, sizeof(filename), "frame_%03d.png", frame_id);
+
+    char *name1 = (dataset->feature_names) ? dataset->feature_names[f1] : "Axe X";
+    char *name2 = (dataset->feature_names) ? dataset->feature_names[f2] : "Axe Y";
+
+    // Taille réduite pour l'animation
+    fprintf(f, "set terminal png size 800,600 enhanced font 'Arial,10'\n");
+    fprintf(f, "set output '%s'\n", filename);
+    fprintf(f, "set title 'Epoch %d - Apprentissage'\n", frame_id);
+    fprintf(f, "set xlabel '%s'\n", name1);
+    fprintf(f, "set ylabel '%s'\n", name2);
+    fprintf(f, "set grid\nset key off\n");
+
+    // Frontière
+    fprintf(f, "set view map\nunset surface\nset contour base\n");
+    fprintf(f, "set cntrparam levels discrete 0.5, 1.5, 2.5\n");
+    fprintf(f, "set table 'contours.txt'\n");
+    fprintf(f, "splot 'boundary_grid.dat' using 1:2:3 notitle\n");
+    fprintf(f, "unset table\n");
+
+    // Plot final
+    fprintf(f, "plot 'contours.txt' with lines lw 3 lc rgb 'black' notitle, \\\n");
+    for (int c = 0; c < dataset->nb_classes && c < MAX_CLASSES_PLOT; c++) {
+        fprintf(f, "     'points_c%d.dat' with points pt 7 ps 1.5 lc rgb %s title 'Classe %d'",
                 c, colors[c % 6], c);
         if (c < dataset->nb_classes - 1 && c < MAX_CLASSES_PLOT - 1) fprintf(f, ", \\\n");
     }
@@ -240,4 +278,30 @@ void plot_dataset_2d(const Dataset *d, int f1, int f2) {
     generate_scatter_script(d, f1, f2);
     system("gnuplot plot_scatter.gp");
     open_image("plot_scatter.png");
+}
+
+
+void plot_save_frame(const Dataset *dataset, const Perceptron *p, int f1, int f2, int frame_id) {
+    export_points_split(dataset, f1, f2);
+    export_decision_grid(dataset, p, f1, f2);
+    generate_frame_script(dataset, f1, f2, frame_id);
+    system("gnuplot plot_frame.gp");
+}
+
+void generate_gif_from_frames(void) {
+    printf("Génération du GIF...\n");
+    int ret = system("convert -delay 20 -loop 0 frame_*.png training_animation.gif");
+
+    if (ret != 0) {
+        printf("Erreur : La commande 'convert' a échoué.\n");
+        printf("Vérifiez l'installation d'ImageMagick.\n");
+    } else {
+        printf("GIF généré : training_animation.gif\n");
+
+        // Nettoyage complet
+        system("rm frame_*.png plot_frame.gp boundary_grid.dat contours.txt points_c*.dat");
+
+        // Ouverture
+        system("xdg-open training_animation.gif");
+    }
 }
