@@ -3,9 +3,7 @@
 #include <math.h>
 #include "perceptron.h"
 
-/* -------------------------------------------------------------------------
-   Creation d’un perceptron multi-classes (One-vs-Rest)
-   ------------------------------------------------------------------------- */
+// Perceptron Multi-classes
 Perceptron *perceptron_create(int nb_colonnes, int nb_classes, double lr) {
     // Allocation de la structure principale
     Perceptron *p = malloc(sizeof(Perceptron));

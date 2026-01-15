@@ -24,5 +24,5 @@ void perceptron_save(const Perceptron *p, const char *filepath);
 Perceptron *perceptron_load(const char *filepath);
 
 /* Affichage des poids et biais du perceptron*/
-void perceptron_print(const Perceptron *p)
+void perceptron_print(const Perceptron *p);
 #endif
